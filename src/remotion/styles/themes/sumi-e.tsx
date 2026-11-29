@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate } from 'remotion';
 import { drawStroke, grainStyle, loop, roughFilter, smooth } from '../painted';
 import { H, W, hexA, type SceneCtx, type StyleTheme } from '../theme';
-import { MARINE_VOCABULARY, drawMarine, resolveMarineId } from '../subjects/marine';
+import { STORY_VOCABULARY, drawStorySubject } from '../subjects';
 
 /**
  * Sumi-e Ink: black ink from deep black to pale grey washes on rice paper, wet bleeding edges, dry brush
@@ -52,6 +52,42 @@ function crane(x: number, y: number, beat: number, scale: number, key: string) {
   );
 }
 
+const Atmosphere = ({ c }: SceneCtx) => {
+  const drift = Math.sin(c.frame / 60) * 30;
+  return (
+    <AbsoluteFill style={{ background: PAPER }}>
+      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+        <defs>
+          {roughFilter('sumi-edge', { scale: 5, freq: 0.06, blur: 0.6 })}
+          {roughFilter('sumi-wash', { scale: 22, freq: 0.012, blur: 6 })}
+        </defs>
+        <circle cx={760} cy={560} r={160} fill={SUN} opacity={0.9} filter="url(#sumi-edge)" />
+        {RIDGES.map((r, k) => (
+          <path key={k} d={r.d} fill={INK} opacity={r.opacity} filter="url(#sumi-wash)" transform={`translate(${-((c.frame * r.speed * 1.4) % 1080) + drift * 0.2} ${[-640, -430, -210][k]})`} />
+        ))}
+      </svg>
+      <div style={{ position: 'absolute', left: -200, right: -200, top: 1180, height: 360, background: `radial-gradient(ellipse at ${50 + Math.sin(c.frame / 70) * 14}% 50%, ${hexA(PAPER, 0.9)}, transparent 70%)`, filter: 'blur(22px)' }} />
+    </AbsoluteFill>
+  );
+};
+
+const Mascot = ({ c }: SceneCtx) => {
+  const drift = Math.sin(c.frame / 60) * 30;
+  const climb = Math.sin(c.frame / 45) * 46;
+  const p = loop(c.frame, 300);
+  const mateX = p < 0.8 ? -300 + smooth(p, 0.2, 0.45) * 1080 : 780 + smooth(p, 0.8, 1) * 700;
+  const mateY = 1080 + climb * 0.8 - smooth(p, 0.2, 0.45) * 60;
+  return (
+    <AbsoluteFill>
+      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+        <defs>{roughFilter('sumi-edge', { scale: 5, freq: 0.06, blur: 0.6 })}</defs>
+        {crane(470 + drift, 860 + climb, (c.frame % 26) / 26, 2.4, 'hero')}
+        {crane(mateX + drift, mateY, ((c.frame + 9) % 26) / 26, 1.7, 'mate')}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
 export const sumiE: StyleTheme = {
   id: 'sumi-e',
   accent: SUN,
@@ -61,11 +97,10 @@ export const sumiE: StyleTheme = {
   step: 1,
   textScale: 1.05,
   mascotSubjects: ['crane', 'bird', 'ink', 'wash', 'mountain', 'mist'],
-  subjectVocabulary: [...MARINE_VOCABULARY],
-  SubjectDraw: ({ c, subject, subjectVisualId }) => {
-    const id = resolveMarineId(subject, subjectVisualId);
-    return id ? drawMarine(id, c.frame, { body: '#1A1A1A', accent: '#6B6B6B', ink: '#0A0A0A', shadow: 'rgba(0,0,0,0.35)' }) : null;
-  },
+  subjectVocabulary: [...STORY_VOCABULARY],
+  Atmosphere,
+  Mascot,
+  SubjectDraw: ({ c, subject, subjectVisualId }) => drawStorySubject(subject, subjectVisualId, c.frame, { body: '#1A1A1A', accent: '#6B6B6B', ink: '#0A0A0A', shadow: 'rgba(0,0,0,0.35)' }),
   Overlay: ({ c, scene }) => {
     // The pair crosses every 8 seconds; the mate joins halfway.
     const p = loop(c.frame, 240);
@@ -98,31 +133,12 @@ export const sumiE: StyleTheme = {
       </AbsoluteFill>
     );
   },
-  Scene: ({ c }) => {
-    const drift = Math.sin(c.frame / 60) * 30;
-    const climb = Math.sin(c.frame / 45) * 46;
-    // The mate curves in from the left, flies alongside, then leaves to the right.
-    const p = loop(c.frame, 300);
-    const mateX = p < 0.8 ? -300 + smooth(p, 0.2, 0.45) * 1080 : 780 + smooth(p, 0.8, 1) * 700;
-    const mateY = 1080 + climb * 0.8 - smooth(p, 0.2, 0.45) * 60;
-    return (
-      <AbsoluteFill style={{ background: PAPER }}>
-        <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-          <defs>
-            {roughFilter('sumi-edge', { scale: 5, freq: 0.06, blur: 0.6 })}
-            {roughFilter('sumi-wash', { scale: 22, freq: 0.012, blur: 6 })}
-          </defs>
-          <circle cx={760} cy={560} r={160} fill={SUN} opacity={0.9} filter="url(#sumi-edge)" />
-          {RIDGES.map((r, k) => (
-            <path key={k} d={r.d} fill={INK} opacity={r.opacity} filter="url(#sumi-wash)" transform={`translate(${-((c.frame * r.speed * 1.4) % 1080)} ${[-640, -430, -210][k]})`} />
-          ))}
-          {crane(470 + drift, 860 + climb, (c.frame % 26) / 26, 2.4, 'hero')}
-          {crane(mateX + drift, mateY, ((c.frame + 9) % 26) / 26, 1.7, 'mate')}
-        </svg>
-        <div style={{ position: 'absolute', left: -200, right: -200, top: 1180, height: 360, background: `radial-gradient(ellipse at ${50 + Math.sin(c.frame / 70) * 14}% 50%, ${hexA(PAPER, 0.9)}, transparent 70%)`, filter: 'blur(22px)' }} />
-      </AbsoluteFill>
-    );
-  },
+  Scene: ({ c }) => (
+    <>
+      <Atmosphere c={c} />
+      <Mascot c={c} />
+    </>
+  ),
   caption: {
     size: 90,
     glyph: 0.6,

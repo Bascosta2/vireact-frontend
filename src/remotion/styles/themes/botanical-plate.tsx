@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate } from 'remotion';
 import { drawStroke, focus, grainStyle, loop } from '../painted';
 import { H, W, hexA, type SceneCtx, type StyleTheme } from '../theme';
-import { MARINE_VOCABULARY, drawMarine, resolveMarineId } from '../subjects/marine';
+import { STORY_VOCABULARY, drawStorySubject } from '../subjects';
 
 /**
  * Botanical Plate: a scientific illustration on cream paper — fine ink outlines, soft watercolour
@@ -83,6 +83,38 @@ function butterfly(frame: number) {
   );
 }
 
+const Atmosphere = ({ c }: SceneCtx) => {
+  const PS = 2.8;
+  return (
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, #FBF6E8 0%, ${PAPER} 60%, #E8DCBC 100%)` }}>
+      <div style={grainStyle({ color: '#B9C98F', alpha: 0.5, freq: 0.01, size: 800, seed: 6, opacity: 0.35 })} />
+      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+        <g transform={focus(540, H - 40, 540, H + 90, PS)}>{PLANTS.map((pl, k) => plant(pl, c.frame, k))}</g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+const Mascot = ({ c }: SceneCtx) => {
+  const p = loop(c.frame, 420);
+  const flying = p < 0.62;
+  const path = interpolate(p, [0, 0.62], [0, 1], clamp);
+  const bx = flying ? -80 + path * (560 + 80) : 480;
+  const by = flying ? 420 + Math.sin(path * 9) * 90 - path * 160 : H - 60 - 205 - 34 + Math.sin(c.frame / 30) * 3;
+  const PS = 2.8;
+  const landX = 540 + (480 - 540) * PS;
+  const landY = H + 90 + (H - 60 - 205 - 34 - (H - 40)) * PS;
+  const tx = flying ? interpolate(path, [0, 1], [180, landX]) + Math.sin(path * 7) * 260 * (1 - path) : landX;
+  const ty = flying ? interpolate(path, [0, 1], [760, landY]) + Math.sin(path * 11) * 160 * (1 - path) : landY + Math.sin(c.frame / 30) * 8;
+  return (
+    <AbsoluteFill>
+      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+        <g transform={`translate(${tx} ${ty}) scale(3.2) translate(${-bx} ${-by})`}>{butterfly(c.frame)}</g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
 export const botanicalPlate: StyleTheme = {
   id: 'botanical-plate',
   accent: BLUE,
@@ -92,11 +124,10 @@ export const botanicalPlate: StyleTheme = {
   step: 1,
   textScale: 1,
   mascotSubjects: ['butterfly', 'flower', 'plant', 'leaf', 'stem', 'botanical'],
-  subjectVocabulary: [...MARINE_VOCABULARY],
-  SubjectDraw: ({ c, subject, subjectVisualId }) => {
-    const id = resolveMarineId(subject, subjectVisualId);
-    return id ? drawMarine(id, c.frame, { body: '#D4A5A5', accent: '#7A9E7E', ink: '#3E2723', shadow: 'rgba(0,0,0,0.35)' }) : null;
-  },
+  subjectVocabulary: [...STORY_VOCABULARY],
+  Atmosphere,
+  Mascot,
+  SubjectDraw: ({ c, subject, subjectVisualId }) => drawStorySubject(subject, subjectVisualId, c.frame, { body: '#D4A5A5', accent: '#7A9E7E', ink: '#3E2723', shadow: 'rgba(0,0,0,0.35)' }),
   Overlay: ({ c, scene }) => (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       {/* The plate: cream corners and a fine double rule like an old print. */}
@@ -115,29 +146,12 @@ export const botanicalPlate: StyleTheme = {
       <div style={grainStyle({ color: '#7A6A42', alpha: 0.4, freq: 0.9, size: 240, seed: 4, opacity: 0.4 })} />
     </AbsoluteFill>
   ),
-  Scene: ({ c }) => {
-    // Where butterfly() draws itself this frame, so the scene can move it to its own path.
-    const p = loop(c.frame, 420);
-    const flying = p < 0.62;
-    const path = interpolate(p, [0, 0.62], [0, 1], clamp);
-    const bx = flying ? -80 + path * (560 + 80) : 480;
-    const by = flying ? 420 + Math.sin(path * 9) * 90 - path * 160 : H - 60 - 205 - 34 + Math.sin(c.frame / 30) * 3;
-    // In the scene it loops across the middle of the plate and settles on the big daisy (plants shown at PS).
-    const PS = 2.8;
-    const landX = 540 + (480 - 540) * PS;
-    const landY = H + 90 + (H - 60 - 205 - 34 - (H - 40)) * PS;
-    const tx = flying ? interpolate(path, [0, 1], [180, landX]) + Math.sin(path * 7) * 260 * (1 - path) : landX;
-    const ty = flying ? interpolate(path, [0, 1], [760, landY]) + Math.sin(path * 11) * 160 * (1 - path) : landY + Math.sin(c.frame / 30) * 8;
-    return (
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, #FBF6E8 0%, ${PAPER} 60%, #E8DCBC 100%)` }}>
-        <div style={grainStyle({ color: '#B9C98F', alpha: 0.5, freq: 0.01, size: 800, seed: 6, opacity: 0.35 })} />
-        <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-          <g transform={focus(540, H - 40, 540, H + 90, PS)}>{PLANTS.map((pl, k) => plant(pl, c.frame, k))}</g>
-          <g transform={`translate(${tx} ${ty}) scale(3.2) translate(${-bx} ${-by})`}>{butterfly(c.frame)}</g>
-        </svg>
-      </AbsoluteFill>
-    );
-  },
+  Scene: ({ c }) => (
+    <>
+      <Atmosphere c={c} />
+      <Mascot c={c} />
+    </>
+  ),
   caption: {
     size: 78,
     glyph: 0.56,

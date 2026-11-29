@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate } from 'remotion';
 import { focus, grainStyle, loop, roughFilter } from '../painted';
 import { H, W, hexA, noise, type SceneCtx, type StyleTheme } from '../theme';
-import { MARINE_VOCABULARY, drawMarine, resolveMarineId } from '../subjects/marine';
+import { STORY_VOCABULARY, drawStorySubject } from '../subjects';
 
 /**
  * Watercolour: soft washes with blooms and hard dried edges on cold-press paper, a few colours (warm koi
@@ -82,6 +82,31 @@ function ripple(x: number, y: number, frame: number, offset: number) {
 }
 
 const wash = (color: string, a = 0.9) => `radial-gradient(ellipse at 50% 55%, ${hexA(color, a)} 0%, ${hexA(color, a * 0.8)} 52%, ${hexA(color, 0)} 72%)`;
+const WC_PALETTE = { body: '#E07A5F', accent: '#81B29A', ink: '#3D405B', shadow: 'rgba(0,0,0,0.35)' };
+
+const Atmosphere = ({ c }: SceneCtx) => (
+  <AbsoluteFill style={{ background: `radial-gradient(ellipse 95% 75% at 50% 42%, ${POND_PALE} 0%, #86C5BC 40%, ${POND} 82%, #1F6A66 100%)` }}>
+    <div style={grainStyle({ color: '#1E5A5A', alpha: 0.55, freq: 0.012, size: 700, seed: 12, opacity: 0.5 })} />
+    <div style={grainStyle({ color: '#173F4A', alpha: 0.4, freq: 1.4, size: 220, seed: 3, opacity: 0.35 })} />
+    <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+      <defs>{roughFilter('wc-edge', { scale: 7, freq: 0.05, blur: 0.8 })}</defs>
+      {PADS.slice(3).map((_, k) => pad(k + 3, c.frame))}
+      <g transform={focus(640, 1770, 540, 940, 1.7)}>
+        {PADS.slice(0, 3).map((p, k) => ripple(p.x, p.y, c.frame, k * 25))}
+        {PADS.slice(0, 3).map((_, k) => pad(k, c.frame))}
+      </g>
+    </svg>
+  </AbsoluteFill>
+);
+
+const Mascot = ({ c }: SceneCtx) => (
+  <AbsoluteFill>
+    <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+      <defs>{roughFilter('wc-edge', { scale: 7, freq: 0.05, blur: 0.8 })}</defs>
+      <g transform={focus(640, 1770, 540, 940, 1.7)}>{KOI.map((_, k) => koi(k, c.frame))}</g>
+    </svg>
+  </AbsoluteFill>
+);
 
 export const watercolour: StyleTheme = {
   id: 'watercolour',
@@ -92,11 +117,10 @@ export const watercolour: StyleTheme = {
   step: 1,
   textScale: 1,
   mascotSubjects: ['koi', 'fish', 'pond', 'water', 'ripple'],
-  subjectVocabulary: [...MARINE_VOCABULARY],
-  SubjectDraw: ({ c, subject, subjectVisualId }) => {
-    const id = resolveMarineId(subject, subjectVisualId);
-    return id ? drawMarine(id, c.frame, { body: '#E07A5F', accent: '#81B29A', ink: '#3D405B', shadow: 'rgba(0,0,0,0.35)' }) : null;
-  },
+  subjectVocabulary: [...STORY_VOCABULARY],
+  Atmosphere,
+  Mascot,
+  SubjectDraw: ({ c, subject, subjectVisualId }) => drawStorySubject(subject, subjectVisualId, c.frame, WC_PALETTE),
   Overlay: ({ c, scene }) => {
     // One sun glint crosses the water every few seconds.
     const glint = loop(c.frame, 180);
@@ -119,20 +143,10 @@ export const watercolour: StyleTheme = {
     );
   },
   Scene: ({ c }) => (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse 95% 75% at 50% 42%, ${POND_PALE} 0%, #86C5BC 40%, ${POND} 82%, #1F6A66 100%)` }}>
-      {/* Blooms and granulation in the pond wash. */}
-      <div style={grainStyle({ color: '#1E5A5A', alpha: 0.55, freq: 0.012, size: 700, seed: 12, opacity: 0.5 })} />
-      <div style={grainStyle({ color: '#173F4A', alpha: 0.4, freq: 1.4, size: 220, seed: 3, opacity: 0.35 })} />
-      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-        <defs>{roughFilter('wc-edge', { scale: 7, freq: 0.05, blur: 0.8 })}</defs>
-        {PADS.slice(3).map((_, k) => pad(k + 3, c.frame))}
-        <g transform={focus(640, 1770, 540, 940, 1.7)}>
-          {PADS.slice(0, 3).map((p, k) => ripple(p.x, p.y, c.frame, k * 25))}
-          {PADS.slice(0, 3).map((_, k) => pad(k, c.frame))}
-          {KOI.map((_, k) => koi(k, c.frame))}
-        </g>
-      </svg>
-    </AbsoluteFill>
+    <>
+      <Atmosphere c={c} />
+      <Mascot c={c} />
+    </>
   ),
   caption: {
     size: 84,

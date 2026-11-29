@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate } from 'remotion';
 import { focus, grainStyle, loop } from '../painted';
 import { H, W, hexA, type SceneCtx, type StyleTheme } from '../theme';
-import { MARINE_VOCABULARY, drawMarine, resolveMarineId } from '../subjects/marine';
+import { STORY_VOCABULARY, drawStorySubject } from '../subjects';
 
 /**
  * Golden Hour: warm opaque gouache at sunset — the low sun turning wheat gold and orange, long
@@ -58,6 +58,30 @@ function swallow(frame: number) {
   );
 }
 
+const Atmosphere = ({ c }: SceneCtx) => (
+  <AbsoluteFill style={{ background: `linear-gradient(180deg, #F4A261 0%, ${SKY} 38%, #FFD9A0 54%, ${GOLD} 62%, ${WHEAT} 80%, ${SHADOW} 100%)` }}>
+    <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+      <circle cx={540} cy={1060} r={260} fill="#FFE8B0" opacity={0.35} />
+      <circle cx={540} cy={1060} r={130} fill={SUN} opacity={0.95} />
+      <rect x={0} y={1130} width={W} height={H - 1130} fill={GOLD} opacity={0.9} />
+      {Array.from({ length: 40 }, (_, k) => {
+        const x = ((k * 30 - c.frame * 0.6) % 1200 + 1200) % 1200 - 60;
+        return <path key={k} d={`M${x} 1260 q${4 + Math.sin(c.frame / 20 + k) * 6} -40 ${2} -80`} stroke={WHEAT} strokeWidth={6} fill="none" opacity={0.8} strokeLinecap="round" />;
+      })}
+      <g transform={focus(540, H - 30, 540, H + 40, 2)}>{wheat(c.frame)}</g>
+    </svg>
+  </AbsoluteFill>
+);
+
+const Mascot = ({ c }: SceneCtx) => (
+  <AbsoluteFill>
+    <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+      <g transform={focus(540, 330, 540, 900, 1.8)}>{swallow(c.frame * 0.5 + 140)}</g>
+      <g transform={focus(540, 330, 560, 980, 1.3)}>{swallow(c.frame * 0.5 + 305)}</g>
+    </svg>
+  </AbsoluteFill>
+);
+
 export const goldenHour: StyleTheme = {
   id: 'golden-hour',
   accent: SUN,
@@ -67,11 +91,10 @@ export const goldenHour: StyleTheme = {
   step: 1,
   textScale: 1,
   mascotSubjects: ['swallow', 'bird', 'wheat', 'field', 'sunset', 'sun'],
-  subjectVocabulary: [...MARINE_VOCABULARY],
-  SubjectDraw: ({ c, subject, subjectVisualId }) => {
-    const id = resolveMarineId(subject, subjectVisualId);
-    return id ? drawMarine(id, c.frame, { body: '#E89B3C', accent: '#F2D6A2', ink: '#3A2414', shadow: 'rgba(0,0,0,0.35)' }) : null;
-  },
+  subjectVocabulary: [...STORY_VOCABULARY],
+  Atmosphere,
+  Mascot,
+  SubjectDraw: ({ c, subject, subjectVisualId }) => drawStorySubject(subject, subjectVisualId, c.frame, { body: '#E89B3C', accent: '#F2D6A2', ink: '#3A2414', shadow: 'rgba(0,0,0,0.35)' }),
   Overlay: ({ c, scene }) => {
     const glow = 0.5 + Math.sin(c.frame / 47) * 0.08;
     return (
@@ -89,22 +112,10 @@ export const goldenHour: StyleTheme = {
     );
   },
   Scene: ({ c }) => (
-    <AbsoluteFill style={{ background: `linear-gradient(180deg, #F4A261 0%, ${SKY} 38%, #FFD9A0 54%, ${GOLD} 62%, ${WHEAT} 80%, ${SHADOW} 100%)` }}>
-      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-        <circle cx={540} cy={1060} r={260} fill="#FFE8B0" opacity={0.35} />
-        <circle cx={540} cy={1060} r={130} fill={SUN} opacity={0.95} />
-        <rect x={0} y={1130} width={W} height={H - 1130} fill={GOLD} opacity={0.9} />
-        {/* Far wheat: a band of strokes that slides by slowly. */}
-        {Array.from({ length: 40 }, (_, k) => {
-          const x = ((k * 30 - c.frame * 0.6) % 1200 + 1200) % 1200 - 60;
-          return <path key={k} d={`M${x} 1260 q${4 + Math.sin(c.frame / 20 + k) * 6} -40 ${2} -80`} stroke={WHEAT} strokeWidth={6} fill="none" opacity={0.8} strokeLinecap="round" />;
-        })}
-        {/* Two swallows half a loop apart, at half speed, so one is always skimming the field. */}
-        <g transform={focus(540, 330, 540, 900, 1.8)}>{swallow(c.frame * 0.5 + 140)}</g>
-        <g transform={focus(540, 330, 560, 980, 1.3)}>{swallow(c.frame * 0.5 + 305)}</g>
-        <g transform={focus(540, H - 30, 540, H + 40, 2)}>{wheat(c.frame)}</g>
-      </svg>
-    </AbsoluteFill>
+    <>
+      <Atmosphere c={c} />
+      <Mascot c={c} />
+    </>
   ),
   caption: {
     size: 82,

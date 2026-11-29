@@ -1,6 +1,6 @@
 import { AbsoluteFill, interpolate } from 'remotion';
 import { focus, grainStyle, loop, roughFilter, weaveStyle } from '../painted';
-import { MARINE_VOCABULARY, drawMarine, resolveMarineId } from '../subjects/marine';
+import { STORY_VOCABULARY, drawStorySubject } from '../subjects';
 import { H, W, hexA, type SceneCtx, type StyleTheme } from '../theme';
 
 /**
@@ -95,13 +95,10 @@ export const impastoOil: StyleTheme = {
   step: 1,
   textScale: 1,
   mascotSubjects: ['whale', 'wave', 'sea', 'ocean', 'storm', 'water'],
-  subjectVocabulary: [...MARINE_VOCABULARY],
+  subjectVocabulary: [...STORY_VOCABULARY],
   Atmosphere,
   Mascot,
-  SubjectDraw: ({ c, subject, subjectVisualId }) => {
-    const id = resolveMarineId(subject, subjectVisualId);
-    return id ? drawMarine(id, c.frame, OIL_MARINE) : null;
-  },
+  SubjectDraw: ({ c, subject, subjectVisualId }) => drawStorySubject(subject, subjectVisualId, c.frame, OIL_MARINE),
   Overlay: ({ c, scene }) => (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>

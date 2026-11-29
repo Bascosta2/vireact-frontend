@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate } from 'remotion';
 import { focus, grainStyle, loop } from '../painted';
 import { H, W, hexA, noise, type SceneCtx, type StyleTheme } from '../theme';
-import { MARINE_VOCABULARY, drawMarine, resolveMarineId } from '../subjects/marine';
+import { STORY_VOCABULARY, drawStorySubject } from '../subjects';
 
 /**
  * Painted Anime: a hand-painted anime film background in gouache — lush greens, big white cumulus
@@ -58,6 +58,33 @@ function kid(frame: number, base: number, colors: [string, string], phase: numbe
   );
 }
 
+const Atmosphere = ({ c }: SceneCtx) => (
+  <AbsoluteFill style={{ background: `linear-gradient(180deg, ${SKY} 0%, #6CB6EE 40%, ${SKY_PALE} 62%, ${LEAF} 66%, ${DEEP_LEAF} 100%)` }}>
+    <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+      {cloud(300 - loop(c.frame, 2400) * 160, 520, 2.1)}
+      {cloud(860 - loop(c.frame, 3000) * 120, 760, 1.5, 0.92)}
+      {cloud(120 - loop(c.frame, 3600) * 100, 960, 1.1, 0.85)}
+      <ellipse cx={260} cy={1300} rx={520} ry={120} fill="#7CC47A" />
+      <ellipse cx={900} cy={1290} rx={480} ry={110} fill="#6DB86B" />
+      <rect x={0} y={1290} width={W} height={H - 1290} fill={LEAF} />
+      {Array.from({ length: 30 }, (_, k) => (
+        <circle key={k} cx={noise(k, 41) * W} cy={1320 + noise(k, 42) * 560} r={5 + noise(k, 43) * 4} fill={k % 3 ? '#FFFFFF' : '#FFE066'} opacity={0.9} />
+      ))}
+    </svg>
+  </AbsoluteFill>
+);
+
+const Mascot = ({ c }: SceneCtx) => (
+  <AbsoluteFill>
+    <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
+      <g transform={focus(425, 1700, 540, 1330, 2.2)}>
+        {kid(c.frame, 330, ['#F2784B', '#5A3A2A'], 0)}
+        {kid(c.frame, 520, ['#4A7FD4', '#2E2418'], 47, 0.88)}
+      </g>
+    </svg>
+  </AbsoluteFill>
+);
+
 export const paintedAnime: StyleTheme = {
   id: 'painted-anime',
   accent: SKY,
@@ -67,11 +94,10 @@ export const paintedAnime: StyleTheme = {
   step: 2,
   textScale: 1,
   mascotSubjects: ['kid', 'child', 'summer', 'field', 'cloud', 'running'],
-  subjectVocabulary: [...MARINE_VOCABULARY],
-  SubjectDraw: ({ c, subject, subjectVisualId }) => {
-    const id = resolveMarineId(subject, subjectVisualId);
-    return id ? drawMarine(id, c.frame, { body: '#F4A261', accent: '#2A9D8F', ink: '#264653', shadow: 'rgba(0,0,0,0.35)' }) : null;
-  },
+  subjectVocabulary: [...STORY_VOCABULARY],
+  Atmosphere,
+  Mascot,
+  SubjectDraw: ({ c, subject, subjectVisualId }) => drawStorySubject(subject, subjectVisualId, c.frame, { body: '#F4A261', accent: '#2A9D8F', ink: '#264653', shadow: 'rgba(0,0,0,0.35)' }),
   Overlay: ({ c, scene }) => (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       <AbsoluteFill style={{ background: `linear-gradient(180deg, ${hexA(SKY, 0.28)} 0%, transparent 24%, transparent 76%, ${hexA(DEEP_LEAF, 0.35)} 100%)`, mixBlendMode: 'soft-light' }} />
@@ -99,24 +125,10 @@ export const paintedAnime: StyleTheme = {
     </AbsoluteFill>
   ),
   Scene: ({ c }) => (
-    <AbsoluteFill style={{ background: `linear-gradient(180deg, ${SKY} 0%, #6CB6EE 40%, ${SKY_PALE} 62%, ${LEAF} 66%, ${DEEP_LEAF} 100%)` }}>
-      <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-        {cloud(300 - loop(c.frame, 2400) * 160, 520, 2.1)}
-        {cloud(860 - loop(c.frame, 3000) * 120, 760, 1.5, 0.92)}
-        {cloud(120 - loop(c.frame, 3600) * 100, 960, 1.1, 0.85)}
-        <ellipse cx={260} cy={1300} rx={520} ry={120} fill="#7CC47A" />
-        <ellipse cx={900} cy={1290} rx={480} ry={110} fill="#6DB86B" />
-        <rect x={0} y={1290} width={W} height={H - 1290} fill={LEAF} />
-        {/* Tiny white and yellow flowers in the grass. */}
-        {Array.from({ length: 30 }, (_, k) => (
-          <circle key={k} cx={noise(k, 41) * W} cy={1320 + noise(k, 42) * 560} r={5 + noise(k, 43) * 4} fill={k % 3 ? '#FFFFFF' : '#FFE066'} opacity={0.9} />
-        ))}
-        <g transform={focus(425, 1700, 540, 1330, 2.2)}>
-          {kid(c.frame, 330, ['#F2784B', '#5A3A2A'], 0)}
-          {kid(c.frame, 520, ['#4A7FD4', '#2E2418'], 47, 0.88)}
-        </g>
-      </svg>
-    </AbsoluteFill>
+    <>
+      <Atmosphere c={c} />
+      <Mascot c={c} />
+    </>
   ),
   caption: {
     size: 82,

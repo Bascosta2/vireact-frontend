@@ -13,6 +13,7 @@ import {
   getEditProject,
   getRender,
   regenerateEdit,
+  regenerateStoryboardScene,
   saveEdits,
   scoreEdit,
   startRender,
@@ -93,6 +94,74 @@ function SubjectMismatchNotice({ storyboard }: { storyboard: NonNullable<EditPro
       <p>
         We turned the style&rsquo;s painted scene off because this story is about <span className="font-semibold">{list}</span>, which the fixed painted scene cannot depict. The style&rsquo;s atmosphere (colour, light, texture) still plays, and the subject is carried by the on-screen graphics. You can turn the painted scene back on in the Style tab.
       </p>
+    </div>
+  );
+}
+
+function SubjectImagesNotice({ storyboard }: { storyboard: NonNullable<EditProjectDetail['storyboard']> }) {
+  const imgs = storyboard.subjectImages;
+  if (!imgs?.enabled) return null;
+  if (imgs.pending) {
+    return (
+      <div className="mb-5 flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3 text-sm text-fg-muted" role="status">
+        <Loader2 className="mt-0.5 h-4 w-4 flex-none animate-spin" aria-hidden="true" />
+        <p>Rendering your subject imagery… This usually takes under two minutes. Preview stays available while it finishes.</p>
+      </div>
+    );
+  }
+  const ready = (imgs.subjects ?? []).filter((s) => s.assetReady).length;
+  if (!ready) return null;
+  return (
+    <div className="mb-5 rounded-xl border border-line bg-surface-2 p-3 text-sm text-fg-muted" role="status">
+      Subject imagery ready for {ready} {ready === 1 ? 'character' : 'characters'}. Re-export to bake them into the download.
+    </div>
+  );
+}
+
+function VisualQaCard({
+  project,
+  onUpdated,
+}: {
+  project: EditProjectDetail;
+  onUpdated: () => void;
+}) {
+  const qa = project.storyboard?.visualQa;
+  if (!qa?.scenes?.length) return null;
+  const mismatches = qa.scenes.filter((s) => s.possibleMismatch);
+  if (!mismatches.length) return null;
+  const [busyIdx, setBusyIdx] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const regen = async (sceneIdx: number) => {
+    setBusyIdx(sceneIdx);
+    setError(null);
+    try {
+      await regenerateStoryboardScene(project.id, sceneIdx, 'Make the declared subject clearly visible and performing the declared action in this scene.');
+      onUpdated();
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not regenerate that scene. Try again.'));
+    } finally {
+      setBusyIdx(null);
+    }
+  };
+  return (
+    <div className="mb-5 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning" role="status">
+      <div className="mb-2 flex items-center gap-2 font-semibold">
+        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+        Visual QA found possible mismatches
+      </div>
+      <p className="mb-3 text-warning/90">Overall score {(qa.overallScore * 100).toFixed(0)}%. These scenes may not show the declared subject clearly — regenerate just that scene if it looks wrong.</p>
+      <ul className="space-y-2">
+        {mismatches.map((s) => (
+          <li key={s.sceneIdx} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/20 bg-surface/40 px-3 py-2">
+            <span className="text-fg">Scene {s.sceneIdx + 1}{s.note ? ` — ${s.note.slice(0, 120)}` : ''}</span>
+            <Button type="button" size="sm" disabled={busyIdx === s.sceneIdx} onClick={() => regen(s.sceneIdx)}>
+              {busyIdx === s.sceneIdx ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              Regenerate scene
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="mt-2 text-danger">{error}</p>}
     </div>
   );
 }
@@ -380,6 +449,8 @@ export default function EditProjectPage() {
             {project.storyboard?.autoDisabledScene && (
               <SubjectMismatchNotice storyboard={project.storyboard} />
             )}
+            {project.storyboard && <SubjectImagesNotice storyboard={project.storyboard} />}
+            {project.storyboard?.visualQa && <VisualQaCard project={project} onUpdated={load} />}
             <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
               <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
                 <Preview props={props} proxyUrl={project.proxyUrl} originalSec={project.source?.durationSec ?? null} />
