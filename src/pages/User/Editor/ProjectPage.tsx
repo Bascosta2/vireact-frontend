@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Check, Download, Loader2, Trash2, Wand2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CalendarClock, Check, Download, Loader2, Trash2, Wand2 } from 'lucide-react';
+import { useAccountsAccess } from '@/lib/accounts-access';
 import UserPage from '@/components/Layout/UserPage';
 import { Button, ButtonLink } from '@/components/app/Button';
 import { Skeleton } from '@/components/app/Skeleton';
@@ -167,6 +168,8 @@ function VisualQaCard({
 }
 
 function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; renderAvailable: boolean }) {
+  // Scheduled posting lives in the Accounts tab (private beta).
+  const canSchedule = useAccountsAccess() === 'granted';
   const navigate = useNavigate();
   const latest = project.renders.at(-1) ?? null;
   const [render, setRender] = useState<RenderInfo | null>(latest);
@@ -273,6 +276,12 @@ function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; 
               <Button variant="secondary" onClick={() => void score()} disabled={busy || stale}>
                 Score this edit
               </Button>
+            )}
+            {!stale && canSchedule && (
+              <ButtonLink to={`/accounts?tab=posts&project=${project.id}`} variant="secondary" onClick={() => track('edit_schedule_clicked', { project_id: project.id })}>
+                <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                Schedule post
+              </ButtonLink>
             )}
             {!stale && (
               <Button variant="ghost" onClick={() => void exportNow()} disabled={busy}>

@@ -15,6 +15,8 @@ import {
   type AccountPlatform, type AccountsOverview, type ConnectedAccount, type ConnectedPost,
 } from '@/api/accounts';
 import { track } from '@/lib/analytics';
+import { Tabs, type TabDef } from '@/components/app/Tabs';
+import { PostingTab } from './PostingTab';
 import { cn } from '@/lib/utils';
 
 const PLATFORM_COPY: Record<AccountPlatform, { what: string }> = {
@@ -185,8 +187,18 @@ function PostRow({ post, onLink }: { post: ConnectedPost; onLink: (post: Connect
  * linked to its Vireact upload (automatically when the match is clear) feeds that video's report and the
  * view predictions with verified results.
  */
+type AccountsTab = 'accounts' | 'posts';
+const TABS: TabDef<AccountsTab>[] = [
+  { id: 'accounts', label: 'Accounts and numbers' },
+  { id: 'posts', label: 'Scheduled posts' },
+];
+
 export default function Accounts() {
   const [params, setParams] = useSearchParams();
+  const tab: AccountsTab = params.get('tab') === 'posts' ? 'posts' : 'accounts';
+  // Opened from a Skills Editor export ("Schedule post"): the composer starts with that export.
+  const scheduleProject = params.get('project');
+  const setTab = (t: AccountsTab) => setParams(t === 'posts' ? { tab: 'posts' } : {}, { replace: true });
   const toast = useToast();
   const [overview, setOverview] = useState<AccountsOverview | null>(null);
   const [posts, setPosts] = useState<ConnectedPost[] | null>(null);
@@ -287,8 +299,13 @@ export default function Accounts() {
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <PageHeader
           title="Accounts"
-          subtitle="Connect your accounts and your posts' real numbers arrive every night. Linked to their Vireact uploads, they make your reports and view predictions more accurate."
+          subtitle="Connect your accounts to track your posts' real numbers every night and to post or schedule videos straight from Vireact."
         />
+        <Tabs tabs={TABS} value={tab} onChange={setTab} label="Accounts sections">
+        {tab === 'posts' ? (
+          <PostingTab initialProjectId={scheduleProject} onConnectAccounts={() => setTab('accounts')} />
+        ) : (
+        <>
         {error && <p className="mb-6 rounded-lg border border-danger/40 px-4 py-3 text-sm text-danger" role="alert">{error}</p>}
 
         <div className="grid gap-4 md:grid-cols-3">
@@ -344,6 +361,9 @@ export default function Accounts() {
             </div>
           )}
         </section>
+        </>
+        )}
+        </Tabs>
       </div>
     </UserPage>
   );
