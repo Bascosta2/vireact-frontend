@@ -1,273 +1,185 @@
-import React, { useState } from 'react';
-import { Formik, Form } from 'formik';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Formik, Form, Field } from 'formik';
 import * as Yup from 'yup';
-import PreLoginPage from "@/components/Layout/PreLoginPage";    
-import SectionHeader from "@/components/SectionHeader";
-import TextField from "@/components/FormikFields/TextField";
-import TextArea from "@/components/FormikFields/TextArea";
-import Dropdown from "@/components/FormikFields/Dropdown";
-import { IoSparkles, IoMail, IoTime, IoGlobe } from "react-icons/io5";
-import { FaFacebook, FaXTwitter, FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa6";
-import { SuccessNotification, ErrorNotification } from "@/utils/toast";
-import { EMAIL_REGEX } from "@/constants";
+import axios from 'axios';
+import PreLoginPage from '@/components/Layout/PreLoginPage';
+import SectionHeader from '@/components/SectionHeader';
+import TextField from '@/components/FormikFields/TextField';
+import TextArea from '@/components/FormikFields/TextArea';
+import Dropdown from '@/components/FormikFields/Dropdown';
+import { IoSparkles, IoMail, IoHelpCircle, IoShieldCheckmark, IoCheckmarkCircle } from 'react-icons/io5';
+import { sendContactMessage, type ContactPayload, type ContactTopic } from '@/api/contact';
+import { legal } from '@/content/legal';
 
-// Contact form validation schema
+const MESSAGE_MAX = 4000;
+
 const ContactFormSchema = Yup.object().shape({
-  firstName: Yup.string()
-    .min(2, 'First name must be at least 2 characters')
-    .max(50, 'First name must be less than 50 characters')
-    .matches(/^[a-zA-Z\s]+$/, 'First name can only contain letters and spaces')
-    .required('First name is required'),
-  lastName: Yup.string()
-    .min(2, 'Last name must be at least 2 characters')
-    .max(50, 'Last name must be less than 50 characters')
-    .matches(/^[a-zA-Z\s]+$/, 'Last name can only contain letters and spaces')
-    .required('Last name is required'),
-  email: Yup.string()
-    .matches(EMAIL_REGEX, 'Please enter a valid email address')
-    .required('Email is required'),
-  company: Yup.string()
-    .min(2, 'Company name must be at least 2 characters')
-    .max(100, 'Company name must be less than 100 characters')
-    .required('Company name is required'),
-  subject: Yup.string()
-    .min(5, 'Subject must be at least 5 characters')
-    .max(100, 'Subject must be less than 100 characters')
-    .required('Subject is required'),
+  name: Yup.string().trim().max(100, 'Keep your name under 100 characters').required('Your name is required'),
+  email: Yup.string().trim().email('Enter a valid email address').required('We need your email to reply'),
+  topic: Yup.string().required('Pick what this is about'),
   message: Yup.string()
-    .min(10, 'Message must be at least 10 characters')
-    .max(1000, 'Message must be less than 1000 characters')
-    .required('Message is required'),
-  inquiryType: Yup.string()
-    .required('Please select an inquiry type'),
+    .trim()
+    .min(10, 'Tell us a little more (at least 10 characters)')
+    .max(MESSAGE_MAX, `Keep it under ${MESSAGE_MAX.toLocaleString()} characters`)
+    .required('Write your message'),
 });
 
-// Contact form initial values
-const initialValues = {
-  firstName: '',
-  lastName: '',
-  email: '',
-  company: '',
-  subject: '',
-  message: '',
-  inquiryType: '',
+const initialValues: ContactPayload = { name: '', email: '', topic: '' as ContactTopic, message: '', website: '' };
+
+const topicOptions: { value: ContactTopic; label: string }[] = [
+  { value: 'support', label: 'Help with my account or a video' },
+  { value: 'billing', label: 'Billing and plans' },
+  { value: 'feedback', label: 'Feedback or a feature idea' },
+  { value: 'partnership', label: 'Partnership' },
+  { value: 'press', label: 'Press' },
+  { value: 'privacy', label: 'Privacy or data request' },
+  { value: 'other', label: 'Something else' },
+];
+
+const errorText = (err: unknown) => {
+  if (axios.isAxiosError(err)) {
+    if (err.response?.status === 429) return `Too many messages from your network. Email us at ${legal.supportEmail} instead.`;
+    const msg = (err.response?.data as { message?: string } | undefined)?.message;
+    if (err.response?.status === 400 && msg) return msg;
+  }
+  return `We couldn't send your message. Please try again, or email ${legal.supportEmail}.`;
 };
 
-// Inquiry type options
-const inquiryTypeOptions = [
-  { value: 'general', label: 'General Inquiry' },
-  { value: 'support', label: 'Technical Support' },
-  { value: 'sales', label: 'Sales & Pricing' },
-  { value: 'partnership', label: 'Partnership' },
-  { value: 'feedback', label: 'Feedback & Suggestions' },
-  { value: 'other', label: 'Other' },
-];
-
-// Contact information data
-const contactInfo = [
-  {
-    icon: IoMail,
-    title: 'Email Us',
-    details: ['support@vireact.io'],
-    description: 'We\'ll respond within 24 hours'
-  },
-  {
-    icon: IoTime,
-    title: 'Business Hours',
-    details: ['Monday - Friday: 9AM-6PM', 'Saturday: 10AM-4PM'],
-    description: 'Sunday: Closed'
-  }
-];
-
-// Social media links
-const socialLinks = [
-  { icon: FaFacebook, href: '#', label: 'Facebook' },
-  { icon: FaXTwitter, href: '#', label: 'Twitter' },
-  { icon: FaInstagram, href: '#', label: 'Instagram' },
-  { icon: FaLinkedin, href: '#', label: 'LinkedIn' },
-  { icon: FaYoutube, href: '#', label: 'YouTube' },
-];
-
 function GetInTouch() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmit = async (values: typeof initialValues, { resetForm }: any) => {
-    setIsSubmitting(true);
-    
-    try {
-      // Simulate API call - replace with actual API endpoint
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Here you would typically make an API call:
-      // const response = await Axios.post('/contact', values);
-      
-      SuccessNotification('Thank you! Your message has been sent successfully. We\'ll get back to you soon.');
-      resetForm();
-    } catch (error) {
-      ErrorNotification('Failed to send message. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
 
   return (
     <PreLoginPage>
-      <div className="container mx-auto px-4 max-w-7xl">
-        {/* Header Section */}
+      <div className="container mx-auto px-4 max-w-6xl">
         <SectionHeader
-          badge="Get In Touch"
-          title="Talk to us - We are listening!"
+          badge="Contact"
+          title="Talk to the Vireact team"
           icon={<IoSparkles className="w-4 h-4 text-gray-400" />}
           className="pt-12"
         />
 
-        <div className="grid lg:grid-cols-3 gap-12 mb-16">
-          {/* Contact Information */}
-          <div className="lg:col-span-1">
-            <div className="glassmorphism rounded-2xl p-8 border border-gradient-primary">
-              <h3 className="text-2xl font-bold text-white mb-8">Get in Touch</h3>
-              
-              <div className="space-y-8">   
-                {contactInfo.map((info, index) => (
-                  <div key={index} className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center">
-                      <info.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="text-lg font-semibold text-white mb-2">{info.title}</h4>
-                      <div className="space-y-1">
-                        {info.details.map((detail, detailIndex) => (
-                          <p key={detailIndex} className="text-gray-300 text-sm">{detail}</p>
-                        ))}
-                      </div>
-                      <p className="text-gray-400 text-xs mt-2">{info.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Social Media Links */}
-              <div className="mt-12 pt-8 border-t border-gray-700">
-                <h4 className="text-lg font-semibold text-white mb-4">Follow Us</h4>
-                <div className="flex gap-4">
-                  {socialLinks.map((social, index) => (
-                    <a
-                      target='_blank'
-                      key={index}
-                      href={social.href}
-                      className="w-10 h-10 bg-gray-700 border-gradient-primary rounded-lg flex items-center justify-center transition-all duration-300 group"
-                      aria-label={social.label}
-                    >
-                      <social.icon className="w-5 h-5 text-gray-300 group-hover:text-white transition-colors duration-300" />
-                    </a>
-                  ))}
+        <div className="grid lg:grid-cols-5 gap-8 lg:gap-12 mb-16">
+          <aside className="lg:col-span-2 space-y-4">
+            <div className="glassmorphism rounded-2xl p-6 sm:p-8 border border-gradient-primary">
+              <div className="flex items-start gap-4">
+                <span className="flex-shrink-0 w-11 h-11 bg-gradient-primary rounded-xl flex items-center justify-center">
+                  <IoMail className="w-5 h-5 text-white" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold text-white">Email us</h2>
+                  <a href={`mailto:${legal.supportEmail}`} className="text-secondary hover:underline break-all">
+                    {legal.supportEmail}
+                  </a>
+                  <p className="text-gray-400 text-sm mt-1">A real person reads every message and replies by email.</p>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Contact Form */}
-          <div className="lg:col-span-2">
-            <div className="glassmorphism rounded-2xl p-8 border border-gradient-primary">
-              <h3 className="text-2xl font-bold text-white mb-8">Send us a Message</h3>
-              
-              <Formik
-                initialValues={initialValues}
-                validationSchema={ContactFormSchema}
-                onSubmit={handleSubmit}
-              >
-                {({ isValid, dirty }) => (
-                  <Form className="space-y-6">
-                    {/* Name Fields */}
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <TextField
-                        field="firstName"
-                        label_text="First Name"
-                        placeholder="Enter your first name"
+            <div className="glassmorphism rounded-2xl p-6 sm:p-8 border border-gradient-primary">
+              <div className="flex items-start gap-4">
+                <span className="flex-shrink-0 w-11 h-11 bg-gradient-primary rounded-xl flex items-center justify-center">
+                  <IoHelpCircle className="w-5 h-5 text-white" aria-hidden />
+                </span>
+                <div>
+                  <h2 className="text-lg font-semibold text-white">Quick answers</h2>
+                  <p className="text-gray-400 text-sm mt-1">
+                    Plans, limits and how analysis works are covered in the{' '}
+                    <Link to="/frequently-asked-questions" className="text-secondary hover:underline">FAQs</Link> and on{' '}
+                    <Link to="/pricing" className="text-secondary hover:underline">Pricing</Link>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="glassmorphism rounded-2xl p-6 sm:p-8 border border-gradient-primary">
+              <div className="flex items-start gap-4">
+                <span className="flex-shrink-0 w-11 h-11 bg-gradient-primary rounded-xl flex items-center justify-center">
+                  <IoShieldCheckmark className="w-5 h-5 text-white" aria-hidden />
+                </span>
+                <div>
+                  <h2 className="text-lg font-semibold text-white">Your data</h2>
+                  <p className="text-gray-400 text-sm mt-1">
+                    To see, export or delete your data, pick “Privacy or data request” and send it from the email on your
+                    account. Details are in our <Link to="/privacy-policy" className="text-secondary hover:underline">Privacy Policy</Link>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <section className="lg:col-span-3 glassmorphism rounded-2xl p-6 sm:p-8 border border-gradient-primary" aria-live="polite">
+            {sent ? (
+              <div className="flex flex-col items-center text-center py-12 gap-4">
+                <IoCheckmarkCircle className="w-14 h-14 text-green-400" aria-hidden />
+                <h2 className="text-2xl font-bold text-white">Message sent</h2>
+                <p className="text-gray-300 max-w-md">
+                  Thanks for writing. We'll reply to the email you gave us. Check your spam folder if you don't see it.
+                </p>
+                <button type="button" className="text-secondary hover:underline mt-2" onClick={() => setSent(false)}>
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <>
+                <h2 className="text-2xl font-bold text-white mb-6">Send us a message</h2>
+                <Formik
+                  initialValues={initialValues}
+                  validationSchema={ContactFormSchema}
+                  onSubmit={async (values, { resetForm, setSubmitting }) => {
+                    setError('');
+                    try {
+                      await sendContactMessage({ ...values, name: values.name.trim(), email: values.email.trim(), message: values.message.trim() });
+                      resetForm();
+                      setSent(true);
+                    } catch (err) {
+                      setError(errorText(err));
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  }}
+                >
+                  {({ isSubmitting, values }) => (
+                    <Form className="space-y-6 relative" noValidate>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <TextField field="name" label_text="Name" placeholder="Your name" required autoComplete="name" maxLength={100} />
+                        <TextField field="email" label_text="Email" type="email" placeholder="you@example.com" required autoComplete="email" />
+                      </div>
+                      <Dropdown field="topic" label_text="What is this about?" placeholder="Choose a topic" options={topicOptions} required />
+                      <TextArea
+                        field="message"
+                        label_text="Message"
+                        placeholder="Tell us what's going on. For a problem with a video, include its name and what you expected to happen."
                         required
-                        autoComplete="given-name"
+                        rows={7}
+                        maxLength={MESSAGE_MAX}
+                        helpText={`${values.message.length.toLocaleString()} / ${MESSAGE_MAX.toLocaleString()}`}
                       />
-                      <TextField
-                        field="lastName"
-                        label_text="Last Name"
-                        placeholder="Enter your last name"
-                        required
-                        autoComplete="family-name"
-                      />
-                    </div>
-
-                    {/* Email and Company */}
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <TextField
-                        field="email"
-                        label_text="Email Address"
-                        type="email"
-                        placeholder="Enter your email address"
-                        required
-                        autoComplete="email"
-                      />
-                      <TextField
-                        field="company"
-                        label_text="Company Name"
-                        placeholder="Enter your company name"
-                        required
-                        autoComplete="organization"
-                      />
-                    </div>
-
-                    {/* Inquiry type */}
-                    <div>
-                      <Dropdown
-                        field="inquiryType"
-                        label_text="Inquiry Type"
-                        placeholder="Select inquiry type"
-                        options={inquiryTypeOptions}
-                        required
-                      />
-                    </div>
-
-                    {/* Subject */}
-                    <TextField
-                      field="subject"
-                      label_text="Subject"
-                      placeholder="Enter message subject"
-                      required
-                      autoComplete="off"
-                    />
-
-                    {/* Message */}
-                    <TextArea
-                      field="message"
-                      label_text="Message"
-                      placeholder="Tell us about your inquiry..."
-                      required
-                      rows={6}
-                      maxLength={1000}
-                      helpText="Maximum 1000 characters"
-                    />
-
-                    {/* Submit Button */}
-                    <div className="pt-4">
+                      {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
+                      <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                        <label htmlFor="contact-website">Website</label>
+                        <Field id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                      </div>
+                      {error && (
+                        <p role="alert" className="text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3">
+                          {error}
+                        </p>
+                      )}
                       <button
                         type="submit"
-                        disabled={!isValid || !dirty || isSubmitting}
-                        className="btn-primary w-full py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled={isSubmitting}
+                        className="btn-primary w-full py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >
-                        {isSubmitting ? (
-                          <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                            Sending Message...
-                          </div>
-                        ) : (
-                          'Send Message'
-                        )}
+                        {isSubmitting && <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden />}
+                        {isSubmitting ? 'Sending…' : 'Send message'}
                       </button>
-                    </div>
-                  </Form>
-                )}
-              </Formik>
-            </div>
-          </div>
+                    </Form>
+                  )}
+                </Formik>
+              </>
+            )}
+          </section>
         </div>
       </div>
     </PreLoginPage>

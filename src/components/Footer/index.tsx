@@ -40,7 +40,7 @@ const Footer: React.FC<FooterProps> = ({ className = '' }) => {
                         </p>
 
                         {/* Social Media Icons */}
-                        <div className="flex gap-4">
+                        {socialLinks.length > 0 && <div className="flex gap-4">
                             {socialLinks.map((social) => (
                                 <SocialIcon
                                     key={social.label}
@@ -49,7 +49,7 @@ const Footer: React.FC<FooterProps> = ({ className = '' }) => {
                                     label={social.label}
                                 />
                             ))}
-                        </div>
+                        </div>}
                     </div>
                 </div>
             </div>

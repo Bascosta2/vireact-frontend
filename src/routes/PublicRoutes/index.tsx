@@ -25,6 +25,7 @@ const AdvancedAnalytics = lazy(() => import('@/pages/PreLogin/Features/AdvancedA
 const AudioInsight = lazy(() => import('@/pages/PreLogin/Features/AudioInsight'));
 const FAQs = lazy(() => import('@/pages/PreLogin/FAQs'));
 const GetInTouch = lazy(() => import('@/pages/PreLogin/GetInTouch'));
+const About = lazy(() => import('@/pages/PreLogin/About'));
 const GoogleCallback = lazy(() => import('@/components/GoogleCallback'));
 const VerifyEmail = lazy(() => import('@/pages/PreLogin/VerifyEmail'));
 const ConfirmEmailChange = lazy(() => import('@/pages/PreLogin/ConfirmEmailChange'));
@@ -76,6 +77,7 @@ function PublicRoutes() {
                 {/* FAQs */}
                 <Route path='/frequently-asked-questions' element={<FAQs />} />
                 <Route path='/contact' element={<GetInTouch />} />
+                <Route path='/about' element={<About />} />
 
                 {/* Trust & Legal */}
                 <Route path='/terms-and-conditions' element={<TermsAndConditions />} />

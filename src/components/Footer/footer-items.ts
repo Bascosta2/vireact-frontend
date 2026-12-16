@@ -1,11 +1,4 @@
-import {
-    SiWhatsapp,
-    SiFacebook,
-    SiInstagram,
-    SiX,
-    SiLinkedin,
-    SiTiktok
-} from 'react-icons/si';
+import type { IconType } from 'react-icons';
 import type { FooterSection } from '@/types/footer';
 
 export const footerSections: FooterSection[] = [
@@ -13,18 +6,18 @@ export const footerSections: FooterSection[] = [
         title: 'COMPANY',
         links: [
             { label: 'About Us', href: '/about' },
-            { label: 'Career', href: '/career' },
-            { label: 'Contact Us', href: '/contact' }
+            { label: 'Contact Us', href: '/contact' },
+            { label: 'Pricing', href: '/pricing' },
+            { label: 'FAQs', href: '/frequently-asked-questions' }
         ]
     },
     {
-        title: 'QUICK LINKS',
+        title: 'PRODUCT',
         links: [
-            { label: 'Features', href: '/features' },
-            { label: 'Solutions', href: '/solutions' },
-            { label: 'Resources', href: '/resources' },
-            { label: 'Tools', href: '/tools' },
-            { label: 'Pricing', href: '/pricing' }
+            { label: 'Viral Predictor', href: '/features/viral-predictor' },
+            { label: 'Hook Analyzer', href: '/features/hook-analyzer' },
+            { label: 'Case Studies', href: '/case-studies' },
+            { label: 'Free Viral Hooks Guide', href: '/viral-hooks' }
         ]
     },
     {
@@ -39,11 +32,9 @@ export const footerSections: FooterSection[] = [
     }
 ];
 
-export const socialLinks = [
-    { icon: SiWhatsapp, href: '/whatsapp', label: 'WhatsApp' },
-    { icon: SiFacebook, href: '/facebook', label: 'Facebook' },
-    { icon: SiInstagram, href: '/instagram', label: 'Instagram' },
-    { icon: SiX, href: '/twitter', label: 'Twitter' },
-    { icon: SiLinkedin, href: '/linkedin', label: 'LinkedIn' },
-    { icon: SiTiktok, href: '/tiktok', label: 'TikTok' }
-];
+/**
+ * OWNER: add Vireact's real profiles here as full URLs, e.g.
+ * { icon: SiTiktok, href: 'https://www.tiktok.com/@yourhandle', label: 'TikTok' }.
+ * The icon row stays hidden while this list is empty (the old entries pointed at pages that do not exist).
+ */
+export const socialLinks: { icon: IconType; href: string; label: string }[] = [];
