@@ -9,6 +9,7 @@ import { getTier, type CheckoutPlan, type Tier } from '@/config/tiers';
 import { useSubscription } from '@/redux/hooks/use-subscription';
 import { trialEndLabel, trialHeadline } from '@/lib/plan-limits';
 import { cn } from '@/lib/utils';
+import AgreementNote from '@/components/AgreementNote';
 
 const TRIAL_PLANS: CheckoutPlan[] = ['premium', 'pro'];
 
@@ -153,6 +154,10 @@ function Trial() {
             allowance starts with your first payment. One free trial per account.
           </p>
         )}
+        <AgreementNote
+          action={`starting a trial, which renews monthly until you cancel`}
+          className="mt-4 !text-sm !text-fg-subtle"
+        />
 
         <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <Link to="/subscription-plans" className="app-focus rounded font-medium text-accent hover:underline">

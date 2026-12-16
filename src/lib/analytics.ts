@@ -71,10 +71,46 @@ const withClient = (fn: (posthog: PostHog) => void): void => {
   if (loading && queue.length < MAX_QUEUED_CALLS) queue.push(fn);
 };
 
-/** Lazy-loads posthog-js only when VITE_POSTHOG_KEY is set; otherwise every call is a no-op. */
+const OPT_OUT_KEY = 'vireact_analytics_off';
+
+/** The browser's Global Privacy Control signal (Privacy Policy section 13 promises to honor it). */
+export const privacySignalOn = (): boolean =>
+  typeof navigator !== 'undefined' && (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+
+/** The visitor turned analytics off on the Cookies Preferences page (kept in this browser). */
+export const analyticsOptedOut = (): boolean => {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(OPT_OUT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+/** Analytics and session recordings are off when the visitor opted out or the browser sends GPC. */
+export const analyticsOff = (): boolean => analyticsOptedOut() || privacySignalOn();
+
+/** Turns analytics and session recordings off or back on in this browser. */
+export const setAnalyticsOptOut = (off: boolean): void => {
+  try {
+    if (off) window.localStorage.setItem(OPT_OUT_KEY, '1');
+    else window.localStorage.removeItem(OPT_OUT_KEY);
+  } catch {
+    // Storage blocked: the choice cannot be remembered, but it still applies to this page.
+  }
+  if (off) {
+    queue.length = 0;
+    client?.opt_out_capturing();
+    return;
+  }
+  if (privacySignalOn()) return;
+  if (client) client.opt_in_capturing();
+  else initAnalytics();
+};
+
+/** Lazy-loads posthog-js only when VITE_POSTHOG_KEY is set and analytics is not off; otherwise every call is a no-op. */
 export const initAnalytics = (): void => {
   const key = posthogKey();
-  if (loading || typeof window === 'undefined' || !key) return;
+  if (loading || typeof window === 'undefined' || !key || analyticsOff()) return;
   // Calls made before the library loads are queued (see withClient), so loading can wait until after
   // the page's own load event without losing events; this keeps the 100KB+ SDK off the first-paint path.
   loading = afterPageLoad()
@@ -91,6 +127,13 @@ export const initAnalytics = (): void => {
         disable_session_recording: false,
         session_recording: { maskAllInputs: true },
       });
+      // Turned off while the library was loading, or switched back on after an earlier opt-out.
+      if (analyticsOff()) {
+        posthog.opt_out_capturing();
+        queue.length = 0;
+      } else if (posthog.has_opted_out_capturing()) {
+        posthog.opt_in_capturing();
+      }
       client = posthog;
       queue.splice(0).forEach((fn) => fn(posthog));
       return posthog;

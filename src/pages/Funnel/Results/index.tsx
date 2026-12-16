@@ -10,6 +10,7 @@ import HookCard from './components/HookCard';
 import HookRewriter from './components/HookRewriter';
 import EmailResults from './components/EmailResults';
 import UnlockedStack from './components/UnlockedStack';
+import AgreementNote from '@/components/AgreementNote';
 
 const PLAN_LABELS: Record<FunnelResults['recommendedPlan'], string> = { premium: 'Premium', pro: 'Pro' };
 
@@ -150,6 +151,7 @@ function ResultsPage() {
           </Link>
         </p>
         <div className="hidden sm:block">{primaryCta}</div>
+        {!isAuthenticated && <AgreementNote action="continuing with Google" className="text-center !text-white/50" />}
         {!isAuthenticated && (
           <Link
             to="/signup"

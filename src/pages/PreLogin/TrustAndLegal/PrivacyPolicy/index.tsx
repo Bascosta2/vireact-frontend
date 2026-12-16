@@ -1,17 +1,6 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import TrustLegalPage from '../TrustLegalPage';
-import { legal } from '@/content/legal';
-
-const H2 = ({ id, children }: { id: string; children: ReactNode }) => (
-    <h2 id={id} className="text-xl sm:text-2xl font-semibold text-white mt-10 mb-4 scroll-mt-24">{children}</h2>
-);
-const H3 = ({ children }: { children: ReactNode }) => <h3 className="text-lg font-semibold text-white mt-6 mb-2">{children}</h3>;
-const List = ({ children }: { children: ReactNode }) => <ul className="list-disc pl-6 space-y-2">{children}</ul>;
-const A = ({ href, children }: { href: string; children: ReactNode }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline break-words">{children}</a>
-);
-const Mail = () => <a href={`mailto:${legal.privacyEmail}`} className="text-secondary hover:underline">{legal.privacyEmail}</a>;
+import { legal, legalPaths } from '@/content/legal';
+import { A, Contents, H2, H3, In, List, Mail, Updated } from '../parts';
 
 const sections = [
     ['collect', 'Information we collect'],
@@ -26,6 +15,7 @@ const sections = [
     ['security', 'Security'],
     ['children', 'Children'],
     ['transfers', 'International transfers'],
+    ['california', 'Notice for California and other US states'],
     ['changes', 'Changes to this policy'],
     ['contact', 'Contact'],
 ] as const;
@@ -35,7 +25,9 @@ const processors: [string, string][] = [
     ['MongoDB', 'stores account and analysis data'],
     ['Amazon Web Services', 'stores uploaded and edited video files and renders edited videos'],
     ['OpenAI, Anthropic and Twelve Labs', 'analyze videos and text and write feedback, scripts, coach replies and edit plans (see AI processing)'],
+    ['fal', 'generates AI shots (pictures and short clips) from text descriptions, when you use AI shots'],
     ['Replicate', 'generates images for animated videos, when that feature is on'],
+    ['Bright Data', 'collects public information about public TikTok posts (see section 1)'],
     ['Stripe', 'handles payments; we never see or store your full card number'],
     ['Resend', 'sends account and notification emails'],
     ['Mailchimp', 'sends the free guide and the emails you sign up for'],
@@ -48,7 +40,7 @@ const processors: [string, string][] = [
 function PrivacyPolicy() {
     return (
         <TrustLegalPage title="Privacy Policy">
-            <p className="text-sm text-gray-400 -mt-4">Last updated: {legal.privacyUpdated}</p>
+            <Updated date={legal.privacyUpdated} />
             <p>
                 This policy explains what information {legal.companyName} (“Vireact”, “we”, “us”) collects when you use vireact.io and
                 the Vireact app, how we use it, who we share it with, and the choices you have. We wrote it to be read, not skimmed past.
@@ -56,14 +48,7 @@ function PrivacyPolicy() {
             </p>
             <p className="font-medium text-white">The short version: we use your videos and data to give you results and to make Vireact better. We do not sell your personal information and we do not show you ads.</p>
 
-            <nav aria-label="Sections" className="rounded-xl border border-gray-800 bg-white/[0.02] p-5 text-base">
-                <p className="font-semibold text-white mb-2">Contents</p>
-                <ol className="list-decimal pl-6 grid sm:grid-cols-2 gap-x-6 gap-y-1">
-                    {sections.map(([id, label]) => (
-                        <li key={id}><a href={`#${id}`} className="text-gray-300 hover:text-white hover:underline">{label}</a></li>
-                    ))}
-                </ol>
-            </nav>
+            <Contents sections={sections} />
 
             <H2 id="collect">1. Information we collect</H2>
             <H3>Information you give us</H3>
@@ -110,6 +95,14 @@ function PrivacyPolicy() {
                 content: your video or frames from it, its transcript, and what you type. We use their business APIs, under terms that do not let
                 them use API content to train their models. Twelve Labs keeps an indexed copy of each analyzed video so its results can be looked
                 up later; deleting the video in Vireact deletes that copy too.
+            </p>
+            <H3>AI shots</H3>
+            <p>
+                When you use AI shots, our AI reads your video's transcript, picks moments that would suit a short cutaway, and writes a text
+                description of a picture for each one. Only that text description, and the look of the style you chose, is sent to fal, which
+                generates the picture and, once you approve it, a short clip. <strong>We do not send your video, your voice or pictures of your
+                face to fal</strong>, and we do not create a face template or any other biometric identifier from your videos. Generated pictures
+                and clips are checked by our AI before you see them, stored with your edit project, and deleted with it.
             </p>
             <p>AI makes mistakes. Scores, view estimates and suggestions are opinions to help you decide, not guarantees.</p>
 
@@ -176,14 +169,15 @@ function PrivacyPolicy() {
                 <li><strong>No advertising cookies:</strong> we do not use ad trackers or sell data to ad networks.</li>
             </List>
             <p>
-                You can block or clear cookies in your browser settings, and browser tracking blockers will stop analytics. See also our{' '}
-                <Link to="/cookies-preferences" className="text-secondary hover:underline">Cookies Preferences</Link> page.
+                <strong>You can turn analytics and session recordings off</strong> on our <In to={legalPaths.cookies}>Cookies Preferences</In>{' '}
+                page; we also turn them off when your browser sends a Global Privacy Control signal. You can block or clear cookies in your
+                browser settings too.
             </p>
 
             <H2 id="retention">8. How long we keep it</H2>
             <List>
                 <li><strong>Uploaded video files</strong> are deleted from our storage once the analysis finishes. The results, and the indexed copy at Twelve Labs, stay until you delete the video or your account.</li>
-                <li><strong>Edit projects</strong> keep their source and exported videos until you delete the project or your account.</li>
+                <li><strong>Edit projects</strong> keep their source video, AI shots and exported videos until you delete the project or your account.</li>
                 <li><strong>Account data</strong> is kept while your account is open, and deleted within 30 days of an account-deletion request, except what we must keep for tax, accounting or legal reasons.</li>
                 <li><strong>AI request logs</strong> are deleted after 30 days unless kept to investigate a specific problem. <strong>Error reports</strong> are deleted after 30 days.</li>
                 <li><strong>Quiz answers</strong> from visitors without an account are deleted after 180 days.</li>
@@ -198,7 +192,7 @@ function PrivacyPolicy() {
             </List>
             <p>
                 To make a request, email <Mail /> from the email address on your account (so we know it is you), or use the{' '}
-                <Link to="/contact" className="text-secondary hover:underline">contact form</Link> and choose “Privacy or data request”. We reply
+                <In to="/contact">contact form</In> and choose “Privacy or data request”. We reply
                 within 30 days. Depending on where you live (for example in the EU, the UK or California), you may have further rights, including
                 to complain to your data protection authority. We will never treat you differently for using your rights.
             </p>
@@ -222,15 +216,31 @@ function PrivacyPolicy() {
                 transferred to and processed in the United States, using safeguards such as standard contractual clauses where the law requires them.
             </p>
 
-            <H2 id="changes">13. Changes to this policy</H2>
+            <H2 id="california">13. Notice for California and other US states</H2>
+            <p>
+                In the last 12 months we collected the categories of information described in section 1: identifiers (name, email, account
+                ids), commercial information (your plan and payments), internet activity (usage data and session recordings), audio and video
+                (your uploads), and inferences (scores and predictions about your videos). We collected them from you, your devices, the
+                accounts you connect, and public sources, for the purposes in section 2, and shared them only with the service providers in
+                section 5.
+            </p>
+            <List>
+                <li><strong>We do not sell or “share” personal information</strong> (sharing for cross-context behavioral advertising), and have not in the last 12 months, including about anyone under 16.</li>
+                <li>We do not use sensitive personal information to infer characteristics about you.</li>
+                <li>Your browser's Global Privacy Control signal is honored: when it is on, we treat it as a request to opt out of selling and sharing, and we turn off analytics and session recordings in that browser.</li>
+                <li>You can ask to know, delete, or correct your information, or appoint an authorized agent to ask for you, as described in section 9. We verify requests by checking them against your account email.</li>
+            </List>
+
+            <H2 id="changes">14. Changes to this policy</H2>
             <p>
                 When we change this policy we update the date at the top. If a change is significant, for example a new use of your videos, we
                 will tell you by email or in the app before it takes effect.
             </p>
 
-            <H2 id="contact">14. Contact</H2>
+            <H2 id="contact">15. Contact</H2>
             <p>
-                Questions or requests about privacy: <Mail />, or the <Link to="/contact" className="text-secondary hover:underline">contact form</Link>.
+                Questions or requests about privacy: <Mail />, or the <In to="/contact">contact form</In>. The rules for using Vireact are
+                in our <In to={legalPaths.terms}>Terms of Service</In>.
             </p>
         </TrustLegalPage>
     );

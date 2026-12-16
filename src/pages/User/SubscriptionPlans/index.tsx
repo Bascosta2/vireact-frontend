@@ -8,6 +8,7 @@ import { createCheckoutSession } from '@/api/subscription';
 import { ErrorNotification } from '@/utils/toast';
 import { useSubscription } from '@/redux/hooks/use-subscription';
 import { getCardCta, type CardCta } from './card-cta';
+import AgreementNote from '@/components/AgreementNote';
 
 function SubscriptionPlans() {
   const navigate = useNavigate();
@@ -124,10 +125,11 @@ function SubscriptionPlans() {
 
         <div className="mt-12 text-center space-y-2">
           <p className="text-gray-400 text-sm">Secure payment powered by Stripe</p>
-          <p className="text-gray-400 text-sm">Cancel anytime, no questions asked</p>
+          <p className="text-gray-400 text-sm">Plans renew monthly until you cancel. Cancel anytime in Settings and keep your plan until the end of the month you paid for.</p>
           <p className="text-gray-400 text-sm">
             Usage resets monthly on your subscription anniversary
           </p>
+          <AgreementNote action="subscribing" className="mx-auto max-w-xl !text-sm" />
         </div>
       </div>
 

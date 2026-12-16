@@ -3,6 +3,7 @@ import CustomSignupForm from '@/components/CustomSignupForm';
 import { ErrorNotification } from '@/utils/toast';
 import { Link } from 'react-router-dom';
 import { useOAuthHydration } from '@/redux/hooks/use-oauth-hydration';
+import AgreementNote from '@/components/AgreementNote';
 
 
 
@@ -68,6 +69,8 @@ function SignupForm() {
             onError={handleFormError}
         />
     </div>
+
+    <AgreementNote action="creating an account or continuing with Google" className="mb-6 text-center" />
 
     {/* Login Link */}
     <div className="text-center">

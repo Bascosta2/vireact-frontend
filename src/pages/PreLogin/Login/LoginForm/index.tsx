@@ -3,6 +3,7 @@ import CustomSignupForm from '@/components/CustomSignupForm';
 import { ErrorNotification } from '@/utils/toast';
 import { Link } from 'react-router-dom';
 import { useOAuthHydration } from '@/redux/hooks/use-oauth-hydration';
+import AgreementNote from '@/components/AgreementNote';
 
 function LoginForm() {
 
@@ -71,6 +72,8 @@ function LoginForm() {
                     onError={handleFormError}
                 />
             </div>
+
+            <AgreementNote className="mb-2 text-center" />
 
             <div className="text-center my-4">
                 <p className="font-medium text-white ">

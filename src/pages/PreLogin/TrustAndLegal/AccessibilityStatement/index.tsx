@@ -1,68 +1,40 @@
-import React from 'react';
 import TrustLegalPage from '../TrustLegalPage';
+import { legal } from '@/content/legal';
+import { H2, In, List, Mail, Updated } from '../parts';
 
 function AccessibilityStatement() {
     return (
         <TrustLegalPage title="Accessibility Statement">
+            <Updated date={legal.accessibilityUpdated} />
             <p>
-                Vireact is committed to ensuring digital accessibility for all users. We continually improve the user experience for everyone and apply the relevant accessibility standards.
-            </p>
-            
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Our Commitment</h2>
-            <p>
-                We are committed to providing a website that is accessible to the widest possible audience, regardless of technology or ability. We actively work to increase the accessibility and usability of our website and in doing so adhere to many of the available standards and guidelines.
+                We want everyone to be able to use Vireact, including people who use a keyboard, a screen reader, magnification, or captions.
+                Our goal is to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. We are a small team and are not there on
+                every page yet, so this page says plainly what works, what does not, and how to reach us.
             </p>
 
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Accessibility Standards</h2>
-            <p>
-                This website endeavors to conform to level AA of the World Wide Web Consortium (W3C) Web Content Accessibility Guidelines 2.1. These guidelines explain how to make web content more accessible for people with disabilities, and user-friendly for everyone.
-            </p>
+            <H2 id="works">What we do</H2>
+            <List>
+                <li><strong>Keyboard:</strong> the app can be used with a keyboard, with visible focus outlines and a “Skip to content” link. Press Ctrl+K (⌘K on Mac) to jump to any page.</li>
+                <li><strong>Screen readers:</strong> we use headings, labels and landmarks, and announce many status and progress messages as they change.</li>
+                <li><strong>Motion:</strong> animations are reduced when your device asks for reduced motion.</li>
+                <li><strong>Captions:</strong> edited videos come with captions burned in, and you can edit the caption text before you export.</li>
+                <li><strong>Zoom and small screens:</strong> pages work when zoomed and on phones.</li>
+            </List>
 
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Accessibility Features</h2>
-            
-            <h3 className="text-lg sm:text-xl font-medium mt-6 mb-3">Keyboard Navigation</h3>
-            <p>
-                Our website can be navigated using only a keyboard. All interactive elements are accessible via keyboard shortcuts and tab navigation.
-            </p>
+            <H2 id="limits">Known limitations</H2>
+            <List>
+                <li>The video preview and timeline in the editor are visual. A screen reader can use the controls around them, but not the picture itself.</li>
+                <li>Captions and transcripts are written by AI and can contain mistakes. Check them before you post.</li>
+                <li>Some charts and score visuals do not yet have a full text alternative.</li>
+                <li>Some older marketing pages have not been fully checked for color contrast.</li>
+                <li>Checkout and billing pages are run by Stripe, and Google sign-in by Google; their accessibility is up to them.</li>
+            </List>
 
-            <h3 className="text-lg sm:text-xl font-medium mt-6 mb-3">Screen Reader Compatibility</h3>
+            <H2 id="contact">Tell us about a barrier</H2>
             <p>
-                We have implemented proper heading structure, alt text for images, and semantic HTML to ensure compatibility with screen readers and other assistive technologies.
-            </p>
-
-            <h3 className="text-lg sm:text-xl font-medium mt-6 mb-3">Color Contrast</h3>
-            <p>
-                We maintain sufficient color contrast ratios between text and background colors to ensure readability for users with visual impairments.
-            </p>
-
-            <h3 className="text-lg sm:text-xl font-medium mt-6 mb-3">Responsive Design</h3>
-            <p>
-                Our website is designed to be responsive and work across different devices and screen sizes, making it accessible on desktop, tablet, and mobile devices.
-            </p>
-
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Ongoing Efforts</h2>
-            <p>
-                We regularly review our website to identify and fix accessibility issues. Our development team is trained in accessibility best practices and we conduct regular accessibility audits to ensure compliance.
-            </p>
-
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Known Limitations</h2>
-            <p>
-                While we strive to make our website fully accessible, there may be some limitations. We are continuously working to improve accessibility and welcome feedback from users about any accessibility barriers they encounter.
-            </p>
-
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Feedback and Support</h2>
-            <p>
-                If you encounter any accessibility barriers on our website or have suggestions for improvement, please contact us. We are committed to addressing accessibility issues promptly and making our platform more inclusive for all users.
-            </p>
-
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Alternative Formats</h2>
-            <p>
-                If you need information from our website in an alternative format, such as large print, audio, or braille, please contact us and we will work with you to provide the information in a format that meets your needs.
-            </p>
-
-            <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-4">Contact Information</h2>
-            <p>
-                For accessibility-related questions or to report accessibility issues, please contact us through our support channels. We aim to respond to all accessibility inquiries within 48 hours.
+                If something stops you from using Vireact, email <Mail to={legal.supportEmail} /> or use the{' '}
+                <In to="/contact">contact form</In>. Tell us the page and what happened, and we will reply within a few business days. If you
+                need information from our site in another format, ask and we will help.
             </p>
         </TrustLegalPage>
     );

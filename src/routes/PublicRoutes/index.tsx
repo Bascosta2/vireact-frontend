@@ -34,9 +34,8 @@ const ForgotPassword = lazy(() => import('@/pages/PreLogin/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/PreLogin/ResetPassword'));
 
 // Trust & Legal Pages
-const TermsAndConditions = lazy(() => import('@/pages/PreLogin/TrustAndLegal/TermsAndConditions'));
 const PrivacyPolicy = lazy(() => import('@/pages/PreLogin/TrustAndLegal/PrivacyPolicy'));
-const TermsOfServices = lazy(() => import('@/pages/PreLogin/TrustAndLegal/TermsOfServices'));
+const TermsOfService = lazy(() => import('@/pages/PreLogin/TrustAndLegal/TermsOfService'));
 const CookiesPreferences = lazy(() => import('@/pages/PreLogin/TrustAndLegal/CookiesPreferences'));
 const AccessibilityStatement = lazy(() => import('@/pages/PreLogin/TrustAndLegal/AccessibilityStatement'));
 
@@ -80,9 +79,10 @@ function PublicRoutes() {
                 <Route path='/about' element={<About />} />
 
                 {/* Trust & Legal */}
-                <Route path='/terms-and-conditions' element={<TermsAndConditions />} />
+                <Route path='/terms-of-service' element={<TermsOfService />} />
+                <Route path='/terms-and-conditions' element={<Navigate to='/terms-of-service' replace />} />
                 <Route path='/privacy-policy' element={<PrivacyPolicy />} />
-                <Route path='/terms-of-services' element={<TermsOfServices />} />
+                <Route path='/terms-of-services' element={<Navigate to='/terms-of-service' replace />} />
                 <Route path='/cookies-preferences' element={<CookiesPreferences />} />
                 <Route path='/accessibility-statement' element={<AccessibilityStatement />} />
 
