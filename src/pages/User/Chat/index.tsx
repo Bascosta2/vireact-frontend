@@ -1589,6 +1589,13 @@ function Chat() {
         return String(n);
     }
 
+    /** A 0-1 chance as "12%", or "under 1%" for tiny ones. */
+    function formatChance(p: number | null | undefined): string {
+        if (p === null || p === undefined || !Number.isFinite(p)) return '—';
+        if (p < 0.01) return 'under 1%';
+        return `${Math.round(p * 100)}%`;
+    }
+
     function formatSecondsToMmSs(seconds: number): string {
         const s = Math.max(0, Math.floor(seconds));
         const m = Math.floor(s / 60);
@@ -1669,6 +1676,22 @@ function Chat() {
     const predictionBasis = (() => {
         const followers = pv?.followers != null ? pv.followers.toLocaleString() : null;
         const where = pv?.platform ? ` on ${PLATFORM_NAMES[pv.platform] ?? pv.platform}` : '';
+        const base = pv?.baseline;
+        const top = pv?.scorePercentile != null && pv.scorePercentile >= 50 ? ` This video scores better than ${pv.scorePercentile}% of videos analyzed.` : '';
+        if (base) {
+            const usual = formatViews(base.views);
+            const source = {
+                connected: `the median of your last ${base.posts} posts${where}`,
+                usual: 'the usual views you gave us',
+                history: `the real views you logged for ${base.posts} earlier videos`,
+                followers: `a typical post for ${followers ?? 'your'} followers${where}`,
+                default: 'a typical small account',
+            }[base.source];
+            const tip = base.source === 'default' || base.source === 'followers'
+                ? ' Add your usual views per video on your next upload for a range that fits you.'
+                : '';
+            return `Built on your usual of about ${usual} views (${source}), then how this video compares.${top}${learnedNote}${tip}`;
+        }
         if (pv?.method === 'dataset' && followers) {
             return `Based on ${pv.comparables ?? 0} similar videos with real results, scaled to your ${followers} followers${where}.${learnedNote}`;
         }
@@ -2152,6 +2175,29 @@ function Chat() {
                                     </ResponsiveContainer>
                                 </div>
 
+                                {pv?.chances ? (
+                                <div className="min-w-0 rounded-xl border border-line bg-white/[0.02] p-4">
+                                    <div className="flex items-center gap-2 text-xs text-fg-muted">
+                                        <span className="inline-flex text-accent [&>svg]:inline-block">
+                                            <SvgGauge />
+                                        </span>
+                                        Breakout chances
+                                    </div>
+                                    <dl className="mt-2 space-y-1.5 text-sm">
+                                        {[
+                                            { label: '5× your usual', value: pv.chances.fiveTimesUsual },
+                                            { label: '10K+ views', value: pv.chances.over10k },
+                                            { label: '100K+ views', value: pv.chances.over100k },
+                                        ].map((row) => (
+                                            <div key={row.label} className="flex items-baseline justify-between gap-3">
+                                                <dt className="text-fg-muted">{row.label}</dt>
+                                                <dd className="tabular font-semibold text-accent">{formatChance(row.value)}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                    <p className="mt-2 text-xs text-fg-subtle">Most posts land near your usual; a few break out.</p>
+                                </div>
+                                ) : (
                                 <div className="min-w-0 rounded-xl border border-line bg-white/[0.02] p-4">
                                     <div className="flex items-center gap-2 text-xs text-fg-muted">
                                         <span className="inline-flex text-accent [&>svg]:inline-block">
@@ -2168,6 +2214,7 @@ function Chat() {
                                             : 'Run Views predictor in upload options'}
                                     </p>
                                 </div>
+                                )}
                             </div>
                             <ActualViewsCard videoId={video._id} initialViews={dto?.actualViews ?? null} />
                         </ReportSection>

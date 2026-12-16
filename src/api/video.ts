@@ -112,8 +112,11 @@ interface Video {
             low: number | null;
             expected: number | null;
             high: number | null;
-            /** score = capped model estimate; followers = follower-based estimate; dataset = similar real results */
-            method?: 'score' | 'followers' | 'dataset';
+            /**
+             * Where the creator's usual views came from (v2): connected account, their own answer, logged
+             * results, followers or a typical small account. Older values: score, followers, dataset.
+             */
+            method?: 'connected' | 'usual' | 'history' | 'followers' | 'default' | 'score' | 'dataset';
             comparables?: number;
             /** Real results the learned correction came from (0 = rules only). */
             learnedFrom?: number;
@@ -122,6 +125,15 @@ interface Video {
             drags?: string[];
             followers?: number | null;
             platform?: string | null;
+            /** Views the creator said their recent videos usually get. */
+            usualViews?: number | null;
+            /** The creator's usual the prediction is built on, and its source. */
+            baseline?: { views: number; source: 'connected' | 'usual' | 'history' | 'followers' | 'default'; posts: number } | null;
+            /** Chances (0-1) of 10K+, 100K+, 1M+ views and of 5x the creator's usual. */
+            chances?: { over10k: number; over100k: number; over1m: number; fiveTimesUsual: number } | null;
+            /** Share of analyzed videos this score beats (0-100). */
+            scorePercentile?: number | null;
+            modelVersion?: number;
         };
         /** Real view count the creator reported after posting. */
         actualViews?: number | null;
@@ -256,6 +268,8 @@ export const markAnalysisViewed = async (videoId: string): Promise<Video> => {
 export interface CreatorContext {
     platform?: string | null;
     followers?: number | null;
+    /** About how many views their recent videos get: the best simple predictor of views. */
+    usualViews?: number | null;
 }
 
 export const uploadVideoFileToTwelveLabs = async (
@@ -275,6 +289,7 @@ export const uploadVideoFileToTwelveLabs = async (
     formData.append('selectedFeatures', JSON.stringify(selectedFeatures));
     if (creator.platform) formData.append('platform', creator.platform);
     if (creator.followers != null && Number.isFinite(creator.followers)) formData.append('followers', String(creator.followers));
+    if (creator.usualViews != null && Number.isFinite(creator.usualViews)) formData.append('usualViews', String(creator.usualViews));
 
     try {
         const response = await Axios.post<{ data: { video: Video } }>(

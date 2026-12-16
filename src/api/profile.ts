@@ -67,6 +67,8 @@ export interface NotificationPreferences {
     notifyShortsReady: boolean;
     notifyExportReady: boolean;
     notifyProductUpdates: boolean;
+    /** "How did it do?" email a few days after an analysis (on by default). */
+    notifyResultsReminder?: boolean;
 }
 
 /**

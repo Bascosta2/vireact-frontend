@@ -24,6 +24,7 @@ const STORAGE_SELECTED = 'vireact-selected-feature-ids';
 const STORAGE_PRESET = 'vireact-analysis-preset';
 const STORAGE_PLATFORM = 'vireact-creator-platform';
 const STORAGE_FOLLOWERS = 'vireact-creator-followers';
+const STORAGE_USUAL_VIEWS = 'vireact-creator-usual-views';
 
 const PLATFORM_OPTIONS: SelectOption[] = [
   { value: '', label: 'Choose a platform' },
@@ -94,9 +95,11 @@ function NewAnalysis() {
   const accountHeadingId = useId();
   const [platform, setPlatform] = useState(() => readStored(STORAGE_PLATFORM));
   const [followers, setFollowers] = useState(() => readStored(STORAGE_FOLLOWERS));
+  const [usualViews, setUsualViews] = useState(() => readStored(STORAGE_USUAL_VIEWS));
 
   useEffect(() => writeStored(STORAGE_PLATFORM, platform), [platform]);
   useEffect(() => writeStored(STORAGE_FOLLOWERS, followers), [followers]);
+  useEffect(() => writeStored(STORAGE_USUAL_VIEWS, usualViews), [usualViews]);
 
   const allowedCustom = customIds.filter((id) => findFeature(id) && (canUsePro || findFeature(id)?.tier !== 'pro'));
   const selectedIds = preset === 'custom' ? allowedCustom : presetFeatureIds(preset, canUsePro);
@@ -155,9 +158,11 @@ function NewAnalysis() {
     }
     setFeatureError(null);
     const followerCount = followers ? Number(followers) : null;
+    const usualCount = usualViews ? Number(usualViews) : null;
     void start(withName(pending.file, title), selectedIds, {
       platform: platform || null,
       followers: followerCount != null && Number.isFinite(followerCount) ? followerCount : null,
+      usualViews: usualCount != null && Number.isFinite(usualCount) && usualCount > 0 ? usualCount : null,
     });
   };
 
@@ -269,9 +274,9 @@ function NewAnalysis() {
             Your account <span className="text-sm font-normal text-fg-muted">(optional)</span>
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
-            Predicted views fit your account when we know where you post and how many followers you have.
+            Predicted views fit your account best when we know how many views your recent videos usually get.
           </p>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-1.5">
               <span className="text-sm font-medium text-fg" aria-hidden="true">Platform</span>
               <Select id="creator-platform" label="Platform" value={platform} options={PLATFORM_OPTIONS} onChange={setPlatform} className="sm:flex-1" />
@@ -288,6 +293,21 @@ function NewAnalysis() {
                 onChange={(e) => setFollowers(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
                 className="app-focus h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-fg placeholder:text-fg-subtle md:text-sm"
               />
+            </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <label htmlFor="creator-usual-views" className="text-sm font-medium text-fg">Usual views per video</label>
+              <input
+                id="creator-usual-views"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="e.g. 1200"
+                aria-describedby="creator-usual-views-hint"
+                value={usualViews}
+                onChange={(e) => setUsualViews(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
+                className="app-focus h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-fg placeholder:text-fg-subtle md:text-sm"
+              />
+              <span id="creator-usual-views-hint" className="text-xs text-fg-subtle">Roughly, across your last few posts.</span>
             </div>
           </div>
         </section>

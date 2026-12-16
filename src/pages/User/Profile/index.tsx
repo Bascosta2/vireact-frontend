@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, Film, Loader2, LogOut, Sparkles } from 'lucide-react';
+import { Bell, Film, Loader2, LogOut, Sparkles, TrendingUp } from 'lucide-react';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Button } from '@/components/app/Button';
 import { Tabs, type TabDef } from '@/components/app/Tabs';
@@ -77,6 +77,7 @@ function Profile() {
   const [notifyShortsReady, setNotifyShortsReady] = useState(false);
   const [notifyExportReady, setNotifyExportReady] = useState(false);
   const [notifyProductUpdates, setNotifyProductUpdates] = useState(true);
+  const [notifyResultsReminder, setNotifyResultsReminder] = useState(true);
 
   const {
     plan: subPlan,
@@ -105,12 +106,14 @@ function Profile() {
             notifyShortsReady: false,
             notifyExportReady: false,
             notifyProductUpdates: true,
+            notifyResultsReminder: true,
           })),
         ]);
         setUser(userData);
         setNotifyShortsReady(notificationPrefs.notifyShortsReady);
         setNotifyExportReady(notificationPrefs.notifyExportReady);
         setNotifyProductUpdates(notificationPrefs.notifyProductUpdates);
+        setNotifyResultsReminder(notificationPrefs.notifyResultsReminder ?? true);
       } catch (error: any) {
         const errorMessage = error?.response?.data?.message || error?.message || 'Failed to fetch profile';
         ErrorNotification(errorMessage);
@@ -194,7 +197,7 @@ function Profile() {
     navigate('/subscription-plans');
   };
 
-  const toggleNotification = async (type: 'shorts' | 'export' | 'product') => {
+  const toggleNotification = async (type: 'shorts' | 'export' | 'product' | 'results') => {
     const updateMap = {
       shorts: {
         key: 'notifyShortsReady' as const,
@@ -210,6 +213,11 @@ function Profile() {
         key: 'notifyProductUpdates' as const,
         setter: setNotifyProductUpdates,
         current: notifyProductUpdates,
+      },
+      results: {
+        key: 'notifyResultsReminder' as const,
+        setter: setNotifyResultsReminder,
+        current: notifyResultsReminder,
       },
     };
 
@@ -547,6 +555,23 @@ function Profile() {
                     description="When we release new features or host creator events"
                     enabled={notifyProductUpdates}
                     onToggle={() => toggleNotification('product')}
+                  />
+                </div>
+              </section>
+
+              <section className={cardClass} aria-labelledby="settings-notifications-results">
+                <div className="mb-1 flex items-center justify-between gap-3">
+                  <h2 id="settings-notifications-results" className="text-lg font-semibold text-fg">Real results</h2>
+                  <span className="app-label">Email</span>
+                </div>
+                <p className="text-sm text-fg-muted">Your real views make your next predictions more accurate. On unless you turn it off.</p>
+                <div className="mt-2">
+                  <NotificationToggle
+                    icon={<TrendingUp className="h-5 w-5" />}
+                    title="How did it do?"
+                    description="A few days after an analysis, a reminder to add the views your video got"
+                    enabled={notifyResultsReminder}
+                    onToggle={() => toggleNotification('results')}
                   />
                 </div>
               </section>
