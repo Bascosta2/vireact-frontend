@@ -7,7 +7,7 @@ import { Button, ButtonLink } from '@/components/app/Button';
 import { Skeleton } from '@/components/app/Skeleton';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
-import { apiErrorMessage } from '@/api/analytics';
+import { apiErrorCode, apiErrorMessage } from '@/api/analytics';
 import {
   deleteEditProject,
   getEditorUsage,
@@ -27,6 +27,7 @@ import {
 import { FootageDisclaimer } from './Disclaimer';
 import Preview from './Preview';
 import ReviewPanel from './ReviewPanel';
+import ShotsCard, { shotsBusy } from './ShotsCard';
 import StoryboardChooser from './StoryboardChooser';
 
 const STEPS = ['Uploading', 'Preparing your footage', 'Transcribing every word', 'Studying viral patterns', 'Planning your edit'];
@@ -180,6 +181,9 @@ function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkedVideoId, setLinkedVideoId] = useState(project.linkedVideoId);
+  // AI shots still being animated: the export waits for them and starts by itself (owner decision D5).
+  const [waitingForShots, setWaitingForShots] = useState(false);
+  const shotsInProgress = Boolean(project.shots?.inProgress);
 
   // Poll an export in progress.
   useEffect(() => {
@@ -197,14 +201,22 @@ function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; 
     setError(null);
     try {
       const id = await startRender(project.id);
+      setWaitingForShots(false);
       setRender({ id, status: 'rendering', progress: 0, error: null });
       track('edit_export_clicked', { project_id: project.id });
     } catch (err) {
-      setError(apiErrorMessage(err, 'Could not start the export. Try again.'));
+      if (apiErrorCode(err) === 'SHOTS_IN_PROGRESS') setWaitingForShots(true);
+      else setError(apiErrorMessage(err, 'Could not start the export. Try again.'));
     } finally {
       setBusy(false);
     }
   };
+
+  // The shots landed (the page refreshes while they are made): start the export that was waiting.
+  useEffect(() => {
+    if (waitingForShots && !shotsInProgress && !busy) void exportNow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitingForShots, shotsInProgress]);
 
   const download = async () => {
     if (!render) return;
@@ -242,6 +254,11 @@ function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; 
       <h2 className="text-base font-semibold text-fg">Export</h2>
       {!renderAvailable ? (
         <p className="mt-1 text-sm text-fg-muted">Export is being set up. Your edit is saved, so you can export it as soon as it&rsquo;s ready.</p>
+      ) : waitingForShots ? (
+        <p className="mt-2 flex items-center gap-2 text-sm text-fg-muted" aria-live="polite">
+          <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+          Finishing your shots… The export starts by itself when they&rsquo;re ready.
+        </p>
       ) : render?.status === 'rendering' ? (
         <div className="mt-2" aria-live="polite">
           <p className="tabular text-sm text-fg-muted">Rendering your MP4… {render.progress}%</p>
@@ -350,6 +367,13 @@ export default function EditProjectPage() {
     const t = setInterval(() => void load(), 3000);
     return () => clearInterval(t);
   }, [working, load]);
+  // AI shots: refresh while moments are picked, pictures drawn or shots animated.
+  const shotsWorking = !working && shotsBusy(project);
+  useEffect(() => {
+    if (!shotsWorking) return;
+    const t = setInterval(() => void load(), 4000);
+    return () => clearInterval(t);
+  }, [shotsWorking, load]);
 
   const persist = useCallback(
     async (patch: Edits) => {
@@ -464,10 +488,13 @@ export default function EditProjectPage() {
               <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
                 <Preview props={props} proxyUrl={project.proxyUrl} originalSec={project.source?.durationSec ?? null} />
                 <ExportCard project={project} renderAvailable={renderAvailable} />
-                {project.kind !== 'storyboard' && <FootageDisclaimer compact />}
+                {project.kind !== 'storyboard' && <FootageDisclaimer compact withShots={Boolean(project.shots)} />}
               </div>
+              <div className="min-w-0 space-y-4">
+              {project.shots && <ShotsCard project={project} edits={edits} onEdit={onEdit} onChanged={() => void load()} />}
               <div className="min-w-0 rounded-xl border border-line bg-surface p-4">
                 <ReviewPanel project={project} props={props} edits={edits} onEdit={onEdit} onEditText={onEditText} onRegenerate={onRegenerate} />
+              </div>
               </div>
             </div>
           </>

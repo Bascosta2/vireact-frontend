@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties } from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Captions } from './Captions';
+import { Cutaways } from './Cutaways';
 import { Footage } from './Footage';
 import { StoryboardBackdrop } from './StoryboardBackdrop';
 import { pieceIndexAt } from './timeline-utils';
@@ -207,11 +208,17 @@ export function EditComposition(props: EditProps) {
   };
   const shakeStyle: CSSProperties = { transform: `translate(${cam.x + (sc?.x ?? 0)}%, ${cam.y + (sc?.y ?? 0)}%) rotate(${cam.rotate + (sc?.rotate ?? 0)}deg)` };
 
+  // Generated Shots cut away from the speaker. They go where the camera is shown (full frame or the
+  // style's window, sharing its grade and moves), or over a storytelling style's painted scene.
+  const shots = props.cutaways?.length ? <Cutaways items={props.cutaways} /> : null;
   // Story mode draws each scene's backdrop where the footage would be.
   const footage = props.storyboard ? (
     <StoryboardBackdrop scenes={props.storyboard.scenes} accent={accent} />
   ) : (
-    <Footage videoUrl={props.videoUrl} timeline={props.timeline} framing={props.framing} fps={props.fps} />
+    <>
+      <Footage videoUrl={props.videoUrl} timeline={props.timeline} framing={props.framing} fps={props.fps} />
+      {!scene && shots}
+    </>
   );
   // The talk's rhythm (from the timed caption words), for styles that move with the voice.
   const pulse = useMemo(() => pulseFrom(props.captions?.pages), [props.captions]);
@@ -233,6 +240,7 @@ export function EditComposition(props: EditProps) {
             scene={scene}
             footage={footage}
             noPip={Boolean(props.storyboard)}
+            shots={scene ? shots : null}
             camera={{ transform: String(footageStyle.transform), transformOrigin: String(footageStyle.transformOrigin), blur }}
             subject={activeStoryScene?.subject}
             subjectVisualId={activeStoryScene?.subjectVisualId}

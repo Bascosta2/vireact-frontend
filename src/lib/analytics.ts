@@ -48,6 +48,9 @@ export type AnalyticsEvent =
   | 'editor_upgrade_clicked'
   | 'edit_change_toggled'
   | 'edit_export_clicked'
+  | 'shot_action'
+  | 'shots_make_clicked'
+  | 'shots_replan_clicked'
   | 'demo_step_clicked';
 
 const MAX_QUEUED_CALLS = 100;

@@ -91,6 +91,8 @@ export interface Edits {
   animationStyle?: StyleId;
   /** Storytelling styles: show the creator's footage instead of the painted scene. */
   sceneOff?: boolean;
+  /** Leave the AI shots out of this edit (preview and export). */
+  shotsOff?: boolean;
 }
 
 export type PreviewProps = Omit<EditProps, 'videoUrl'>;
@@ -121,6 +123,35 @@ export interface EditProjectDetail extends EditProjectSummary {
   tracks?: { slug: string; title: string; mood: string | null; energy: number | null }[];
   /** Story mode only. */
   storyboard?: StoryboardView | null;
+  /** AI shots (cutaways); null when they are off for this account or edit. */
+  shots?: ShotsView | null;
+}
+
+export type ShotStatus = 'planned' | 'still_pending' | 'still_ready' | 'approved' | 'video_pending' | 'ready' | 'failed' | 'removed';
+
+/** One AI shot: a moment of the edit shown as a generated shot instead of the speaker. */
+export interface ShotItem {
+  id: string;
+  status: ShotStatus;
+  slot: { sourceStart: number; sourceEnd: number; beat: string; subject: string; shot: string; camera: string; framing: string };
+  /** Pictures made so far (newest last). */
+  stills: { index: number; url: string; qa: { score: number | null; note: string } | null }[];
+  approvedStill: number | null;
+  stillUrl: string | null;
+  videoUrl: string | null;
+  redosLeft: number;
+  error: string | null;
+}
+
+export interface ShotsView {
+  planState: 'planning' | 'done' | 'failed' | 'skipped' | null;
+  planError: string | null;
+  items: ShotItem[];
+  maxPerEdit: number;
+  maxStillsPerShot: number;
+  balance: { available: number; monthlyLeft: number; packBalance: number; allowance: number; resetsOn: string };
+  /** A shot is being animated; the export waits for it. */
+  inProgress: boolean;
 }
 
 /** One graphic in a storyboard scene. */
@@ -267,3 +298,17 @@ export const regenerateStoryboardScene = async (id: string, sceneIdx: number, no
   (await Axios.post<{ data: EditProjectDetail }>(`/editor/projects/${id}/storyboard/scenes/${sceneIdx}/regenerate`, { note })).data.data;
 
 export const STORY_LENGTHS = [15, 30, 45, 60] as const;
+
+// ---------- AI shots ----------
+
+type ShotsResult = { data: { shots: ShotsView | null } };
+export const planShots = async (id: string): Promise<ShotsView | null> =>
+  (await Axios.post<ShotsResult>(`/editor/projects/${id}/shots/plan`)).data.data.shots;
+export const redoShotStill = async (id: string, shotId: string, note?: string): Promise<ShotsView | null> =>
+  (await Axios.post<ShotsResult>(`/editor/projects/${id}/shots/${shotId}/still`, note ? { note } : {})).data.data.shots;
+export const approveShot = async (id: string, shotId: string, stillIndex?: number): Promise<ShotsView | null> =>
+  (await Axios.post<ShotsResult>(`/editor/projects/${id}/shots/${shotId}/approve`, stillIndex != null ? { stillIndex } : {})).data.data.shots;
+export const removeShot = async (id: string, shotId: string): Promise<ShotsView | null> =>
+  (await Axios.delete<ShotsResult>(`/editor/projects/${id}/shots/${shotId}`)).data.data.shots;
+export const makeShots = async (id: string): Promise<ShotsView | null> =>
+  (await Axios.post<ShotsResult>(`/editor/projects/${id}/shots/make`)).data.data.shots;

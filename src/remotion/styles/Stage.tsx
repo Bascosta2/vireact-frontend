@@ -31,6 +31,7 @@ export function StyleStage({
   camera,
   extraFilter = '',
   noPip = false,
+  shots = null,
   subject,
   subjectVisualId,
   subjectRole,
@@ -47,6 +48,8 @@ export function StyleStage({
   extraFilter?: string;
   /** Story mode: there is no creator to show in an explainer's bubble. */
   noPip?: boolean;
+  /** Generated Shots over the painted scene (storytelling and explainer styles); the creator's bubble stays on top. */
+  shots?: ReactNode;
   subject?: string;
   subjectVisualId?: string;
   subjectRole?: string;
@@ -75,6 +78,7 @@ export function StyleStage({
             action={action}
           />
         </AbsoluteFill>
+        {shots && <AbsoluteFill style={{ ...moved, filter: graded }}>{shots}</AbsoluteFill>}
         {pip && (
           <div style={windowStyle(pip)}>
             <AbsoluteFill style={{ filter: theme.footage !== 'none' ? theme.footage : undefined }}>{footage}</AbsoluteFill>

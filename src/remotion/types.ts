@@ -113,6 +113,20 @@ export interface StoryboardSubject {
   assetUrl?: string;
 }
 
+/** Generated Shots: one short AI-made shot cutting away from the speaker (backend compose.placeCutaways). */
+export interface Cutaway {
+  id: string;
+  startFrame: number;
+  durationFrames: number;
+  /** 'video' = a made shot; 'still' = its picture while it is not animated (preview only). */
+  kind: 'video' | 'still';
+  /** Signed link to the clip or picture. */
+  src: string;
+  /** Where it sits; every framing currently draws where the style shows the camera. */
+  framing: 'full' | 'split' | 'window' | 'scene';
+  made: boolean;
+}
+
 // A type alias (not an interface) so it is assignable to Remotion's Record<string, unknown> props.
 export type EditProps = {
   width: number;
@@ -146,4 +160,6 @@ export type EditProps = {
    * in its place (or the style's own scene), so `videoUrl` is empty and `timeline` is unused.
    */
   storyboard?: { scenes: StoryboardScene[]; subjects?: StoryboardSubject[] };
+  /** Generated Shots; absent on edits without shots (and ignored by compositions deployed before them). */
+  cutaways?: Cutaway[];
 };
