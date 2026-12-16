@@ -6,10 +6,10 @@ import SectionHeader from "@/components/SectionHeader";
 import TextField from "@/components/FormikFields/TextField";
 import TextArea from "@/components/FormikFields/TextArea";
 import Dropdown from "@/components/FormikFields/Dropdown";
-import { IoSparkles, IoMail, IoCall, IoLocation, IoTime, IoGlobe } from "react-icons/io5";
+import { IoSparkles, IoMail, IoTime, IoGlobe } from "react-icons/io5";
 import { FaFacebook, FaXTwitter, FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa6";
 import { SuccessNotification, ErrorNotification } from "@/utils/toast";
-import { EMAIL_REGEX, PHONE_NUMBER_REGEX } from "@/constants";
+import { EMAIL_REGEX } from "@/constants";
 
 // Contact form validation schema
 const ContactFormSchema = Yup.object().shape({
@@ -26,9 +26,6 @@ const ContactFormSchema = Yup.object().shape({
   email: Yup.string()
     .matches(EMAIL_REGEX, 'Please enter a valid email address')
     .required('Email is required'),
-  phone: Yup.string()
-    .matches(PHONE_NUMBER_REGEX, 'Please enter a valid 10-digit phone number')
-    .required('Phone number is required'),
   company: Yup.string()
     .min(2, 'Company name must be at least 2 characters')
     .max(100, 'Company name must be less than 100 characters')
@@ -50,7 +47,6 @@ const initialValues = {
   firstName: '',
   lastName: '',
   email: '',
-  phone: '',
   company: '',
   subject: '',
   message: '',
@@ -72,20 +68,8 @@ const contactInfo = [
   {
     icon: IoMail,
     title: 'Email Us',
-    details: ['hello@vireact.com', 'support@vireact.com'],
+    details: ['support@vireact.io'],
     description: 'We\'ll respond within 24 hours'
-  },
-  {
-    icon: IoCall,
-    title: 'Call Us',
-    details: ['+1 (555) 123-4567', '+1 (555) 987-6543'],
-    description: 'Mon-Fri 9AM-6PM EST'
-  },
-  {
-    icon: IoLocation,
-    title: 'Visit Us',
-    details: ['123 Innovation Drive', 'Tech Valley, CA 94000'],
-    description: 'Schedule a meeting with us'
   },
   {
     icon: IoTime,
@@ -212,7 +196,7 @@ function GetInTouch() {
                       />
                     </div>
 
-                    {/* Contact Fields */}
+                    {/* Email and Company */}
                     <div className="grid md:grid-cols-2 gap-6">
                       <TextField
                         field="email"
@@ -223,24 +207,16 @@ function GetInTouch() {
                         autoComplete="email"
                       />
                       <TextField
-                        field="phone"
-                        label_text="Phone Number"
-                        type="tel"
-                        placeholder="Enter your phone number"
-                        required
-                        autoComplete="tel"
-                      />
-                    </div>
-
-                    {/* Company and Subject */}
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <TextField
                         field="company"
                         label_text="Company Name"
                         placeholder="Enter your company name"
                         required
                         autoComplete="organization"
                       />
+                    </div>
+
+                    {/* Inquiry type */}
+                    <div>
                       <Dropdown
                         field="inquiryType"
                         label_text="Inquiry Type"
