@@ -13,16 +13,16 @@ type FileRowProps = {
 export function FileRow({ previewUrl, title, onTitleChange, details, onReplace, onRemove }: FileRowProps) {
   const inputId = useId();
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-wrap items-center gap-3">
       <video
         src={`${previewUrl}#t=0.1`}
         muted
         playsInline
         preload="metadata"
         aria-hidden="true"
-        className="h-28 w-16 shrink-0 self-center rounded-lg bg-black object-cover sm:self-auto"
+        className="h-16 w-9 shrink-0 rounded-sm bg-canvas object-cover"
       />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-36 flex-1">
         <label htmlFor={inputId} className="text-sm font-medium text-fg-muted">
           Video name
         </label>
@@ -31,7 +31,7 @@ export function FileRow({ previewUrl, title, onTitleChange, details, onReplace, 
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           maxLength={120}
-          className="app-focus mt-1 h-11 w-full rounded-lg border border-control bg-canvas px-3 text-base text-fg"
+          className="app-focus app-input mt-1 w-full"
         />
         {details && <p className="tabular mt-2 text-sm text-fg-muted">{details}</p>}
       </div>
