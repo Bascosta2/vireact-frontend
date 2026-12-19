@@ -12,11 +12,11 @@ export function AdvancedAnalyticsCallout({ unlocked }: { unlocked: boolean }) {
   return (
     <aside
       data-testid="advanced-analytics-callout"
-      className="app-glass mt-4 rounded p-4"
+      className="mt-4 border-t border-line pt-4"
       aria-label={unlocked ? 'Advanced analytics is included' : 'Advanced analytics is a paid check'}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-white/10 bg-white/5 text-fg-muted">
+        <span className="mt-0.5 shrink-0 text-fg-muted">
           {unlocked ? <BarChart2 className="h-5 w-5" aria-hidden="true" /> : <Lock className="h-5 w-5" aria-hidden="true" />}
         </span>
         <div className="min-w-0 flex-1">

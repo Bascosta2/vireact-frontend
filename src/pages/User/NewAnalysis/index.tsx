@@ -184,154 +184,163 @@ function NewAnalysis() {
     reset();
   };
 
-  if (job) {
-    return (
-      <UserPage>
-        <div className="mx-auto w-full max-w-[720px] px-4 py-8 md:px-8 md:py-10">
-          <PageHeader title="New analysis" />
-          <ProgressPanel
-            stage={job.stage}
-            uploadPercent={job.uploadPercent}
-            startedAt={job.startedAt}
-            fileName={cleanVideoTitle(job.fileName)}
-            videoId={job.videoId}
-            errorMessage={job.errorMessage}
-            notifyState={notifyState}
-            onNotify={enableNotifications}
-            onRetry={job.stage === 'failed' && !job.videoId ? retry : undefined}
-            onStartOver={startOver}
-          />
-        </div>
-      </UserPage>
-    );
-  }
-
   const meta = pending?.videoMetadata ?? null;
+  const preview = (
+    <section aria-label="Video preview" className="app-panel flex min-w-0 flex-col gap-4 p-4">
+      <h2>Preview</h2>
+      {meta?.previewUrl ? (
+        <video
+          aria-label={title || 'Selected video'}
+          src={meta.previewUrl}
+          className="max-h-[58dvh] w-full rounded bg-canvas object-contain"
+          controls
+          playsInline
+          preload="metadata"
+        />
+      ) : (
+        <div className="grid min-h-60 flex-1 place-items-center rounded bg-canvas p-4 text-center text-sm text-fg-muted">
+          {job ? 'No local preview available.' : 'Choose a video on this page to preview it before analysis.'}
+        </div>
+      )}
+    </section>
+  );
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-[720px] px-4 pt-8 md:px-8 md:pt-10">
+      <div className="mx-auto w-full max-w-[var(--app-width)] px-4 py-6">
         <PageHeader title="New analysis" subtitle="Add a short video. We'll score it and tell you what to fix." />
-
-        <section aria-label="Video">
-          {pending?.file && meta ? (
-            <FileRow
-              previewUrl={meta.previewUrl}
-              title={title}
-              onTitleChange={setTitle}
-              details={[formatDuration(meta.duration), formatFileSize(meta.size)].filter(Boolean).join(' · ')}
-              onReplace={() => dropzoneRef.current?.open()}
-              onRemove={removeFile}
-            />
-          ) : null}
-          <Dropzone
-            ref={dropzoneRef}
-            onFile={(f) => void acceptFile(f)}
-            error={fileError}
-            disabled={checking}
-            label={checking ? 'Checking your video' : 'Drop a video here or choose a file'}
-            className={pending?.file && meta ? 'hidden' : undefined}
-          />
-          {pending?.file && meta && fileError && (
-            <p role="alert" className="mt-2 text-sm font-medium text-danger">
-              {fileError}
-            </p>
-          )}
-        </section>
-
-        <section className="mt-10" aria-labelledby={checksHeadingId}>
-          <h2 id={checksHeadingId} className="mb-3 text-lg font-semibold text-fg">
-            What should we analyze?
-          </h2>
-          <PresetPicker
-            value={preset}
-            onChange={(p) => {
-              if (p === 'custom' && allowedCustom.length === 0) setCustomIds(selectedIds);
-              if (pending?.preset) setPending({ ...pending, preset: p });
-              setPreset(p);
-              setFeatureError(null);
-            }}
-            canUsePro={canUsePro}
-            labelledBy={checksHeadingId}
-          />
-          {preset === 'custom' && (
-            <div className="mt-4">
-              <FeatureChecklist
-                selected={allowedCustom}
-                onChange={(ids) => {
-                  setCustomIds(ids);
-                  setFeatureError(null);
-                }}
-                canUsePro={canUsePro}
-                error={featureError}
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          {job ? (
+            <>
+              <div className="min-w-0 max-lg:order-last">{preview}</div>
+              <ProgressPanel
+                stage={job.stage}
+                uploadPercent={job.uploadPercent}
+                startedAt={job.startedAt}
+                fileName={cleanVideoTitle(job.fileName)}
+                videoId={job.videoId}
+                errorMessage={job.errorMessage}
+                notifyState={notifyState}
+                onNotify={enableNotifications}
+                onRetry={job.stage === 'failed' && !job.videoId ? retry : undefined}
+                onStartOver={startOver}
               />
-            </div>
-          )}
-          {preset !== 'custom' && <AdvancedAnalyticsCallout unlocked={canUsePro} />}
-          {preset !== 'custom' && featureError && (
-            <p role="alert" className="mt-2 text-sm font-medium text-danger">{featureError}</p>
-          )}
-        </section>
+            </>
+          ) : (
+            <>
+              <div className="app-panel min-w-0 p-4">
+                <section aria-label="Video">
+                  <h2 className="mb-3">Video</h2>
+                  {pending?.file && meta ? (
+                    <FileRow
+                      previewUrl={meta.previewUrl}
+                      title={title}
+                      onTitleChange={setTitle}
+                      details={[formatDuration(meta.duration), formatFileSize(meta.size)].filter(Boolean).join(' · ')}
+                      onReplace={() => dropzoneRef.current?.open()}
+                      onRemove={removeFile}
+                    />
+                  ) : null}
+                  <Dropzone
+                    ref={dropzoneRef}
+                    onFile={(f) => void acceptFile(f)}
+                    error={fileError}
+                    disabled={checking}
+                    label={checking ? 'Checking your video' : 'Drop a video here or choose a file'}
+                    className={pending?.file && meta ? 'hidden' : undefined}
+                  />
+                  {pending?.file && meta && fileError && (
+                    <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                      {fileError}
+                    </p>
+                  )}
+                </section>
 
-        <section className="mt-10" aria-labelledby={accountHeadingId}>
-          <h2 id={accountHeadingId} className="text-lg font-semibold text-fg">
-            Your account <span className="text-sm font-normal text-fg-muted">(optional)</span>
-          </h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Predicted views fit your account best when we know how many views your recent videos usually get.
-          </p>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-medium text-fg" aria-hidden="true">Platform</span>
-              <Select id="creator-platform" label="Platform" value={platform} options={PLATFORM_OPTIONS} onChange={setPlatform} className="sm:flex-1" />
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor="creator-followers" className="text-sm font-medium text-fg">Followers</label>
-              <input
-                id="creator-followers"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="e.g. 2500"
-                value={followers}
-                onChange={(e) => setFollowers(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
-                className="app-focus h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-fg placeholder:text-fg-subtle md:text-sm"
-              />
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor="creator-usual-views" className="text-sm font-medium text-fg">Usual views per video</label>
-              <input
-                id="creator-usual-views"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="e.g. 1200"
-                aria-describedby="creator-usual-views-hint"
-                value={usualViews}
-                onChange={(e) => setUsualViews(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
-                className="app-focus h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-fg placeholder:text-fg-subtle md:text-sm"
-              />
-              <span id="creator-usual-views-hint" className="text-xs text-fg-subtle">Roughly, across your last few posts.</span>
-            </div>
-          </div>
-        </section>
+                <section className="mt-4 border-t border-line pt-4" aria-labelledby={checksHeadingId}>
+                  <h2 id={checksHeadingId} className="mb-3 app-section-title">
+                    What should we analyze?
+                  </h2>
+                  <PresetPicker
+                    value={preset}
+                    onChange={(p) => {
+                      if (p === 'custom' && allowedCustom.length === 0) setCustomIds(selectedIds);
+                      if (pending?.preset) setPending({ ...pending, preset: p });
+                      setPreset(p);
+                      setFeatureError(null);
+                    }}
+                    canUsePro={canUsePro}
+                    labelledBy={checksHeadingId}
+                  />
+                  {preset === 'custom' && (
+                    <div className="mt-4">
+                      <FeatureChecklist
+                        selected={allowedCustom}
+                        onChange={(ids) => {
+                          setCustomIds(ids);
+                          setFeatureError(null);
+                        }}
+                        canUsePro={canUsePro}
+                        error={featureError}
+                      />
+                    </div>
+                  )}
+                  {preset !== 'custom' && <AdvancedAnalyticsCallout unlocked={canUsePro} />}
+                  {preset !== 'custom' && featureError && (
+                    <p role="alert" className="mt-2 text-sm font-medium text-danger">{featureError}</p>
+                  )}
+                </section>
 
-        {/*
-          Mobile: docked to the viewport right on top of the 64 px tab bar. Both are position:fixed against the
-          same box, so scroll bounce and browser toolbar resizes can no longer open a gap between them (the old
-          sticky bar lived inside the scrolling <main> and drifted away from the fixed tab bar).
-          Desktop: an ordinary block at the end of the form.
-        */}
-        <div className="app-chrome app-edge-top md:before:hidden fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[190] px-4 pb-3 pt-3 md:static md:z-auto md:mt-10 md:bg-transparent md:px-0 md:pb-12 md:pt-0 md:backdrop-blur-none">
-          <div className="mx-auto w-full max-w-[720px] md:max-w-none">
-            <Button fullWidth onClick={analyze} className="md:w-auto md:min-w-[200px]">
-              Analyze video
-            </Button>
-            <QuotaLine remaining={quota.remaining} total={quota.limit} lifetime={quota.lifetime} showError={quotaError} />
-          </div>
+                <section className="mt-4 border-t border-line pt-4" aria-labelledby={accountHeadingId}>
+                  <h2 id={accountHeadingId} className="app-section-title">
+                    Your account <span className="text-sm font-normal text-fg-muted">(optional)</span>
+                  </h2>
+                  <p className="mt-1 text-sm text-fg-muted">
+                    Predicted views fit your account best when we know how many views your recent videos usually get.
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-[1.1fr_1fr_1fr]">
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <span className="app-label" aria-hidden="true">Platform</span>
+                      <Select id="creator-platform" label="Platform" value={platform} options={PLATFORM_OPTIONS} onChange={setPlatform} className="[&>button]:min-w-0" />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <label htmlFor="creator-followers" className="app-label">Followers</label>
+                      <input
+                        id="creator-followers"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder="e.g. 2500"
+                        value={followers}
+                        onChange={(e) => setFollowers(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
+                        className="app-focus app-input w-full"
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <label htmlFor="creator-usual-views" className="app-label">Usual views per video</label>
+                      <input
+                        id="creator-usual-views"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder="e.g. 1200"
+                        aria-describedby="creator-usual-views-hint"
+                        value={usualViews}
+                        onChange={(e) => setUsualViews(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
+                        className="app-focus app-input w-full"
+                      />
+                      <span id="creator-usual-views-hint" className="text-xs text-fg-subtle">Roughly, across your last few posts.</span>
+                    </div>
+                  </div>
+                </section>
+                <footer className="app-chrome fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[190] flex flex-wrap items-center justify-between gap-3 border-t border-line p-4 md:sticky md:bottom-0 md:z-20 md:-mx-4 md:-mb-4 md:mt-4 md:bg-surface">
+                  <QuotaLine remaining={quota.remaining} total={quota.limit} lifetime={quota.lifetime} showError={quotaError} />
+                  <Button onClick={analyze} className="max-md:w-full">Analyze video</Button>
+                </footer>
+              </div>
+              <div className="min-w-0 max-md:mb-40 lg:sticky lg:top-4">{preview}</div>
+            </>
+          )}
         </div>
-        {/* Room for the docked bar so the last section can scroll fully into view on mobile. */}
-        <div aria-hidden="true" className="h-32 md:hidden" />
       </div>
     </UserPage>
   );
@@ -341,11 +350,11 @@ function QuotaLine({ remaining, total, lifetime, showError }: { remaining: numbe
   if (remaining == null || total == null) return null;
   if (remaining === 0) {
     return (
-      <p role={showError ? 'alert' : undefined} className="mt-2 text-sm text-fg-muted">
+      <p role={showError ? 'alert' : undefined} className="text-xs text-fg-muted">
         <span className={showError ? 'font-medium text-danger' : undefined}>
           {lifetime ? `You've used both free analyses on the Free plan.` : `You've used all ${total} analyses this month.`}
         </span>{' '}
-        <Link to={limitPath('videos')} className="app-focus rounded font-medium text-accent hover:underline">
+        <Link to={limitPath('videos')} className="app-focus rounded font-medium text-fg hover:underline">
           {lifetime ? 'Keep going' : 'Upgrade'}
         </Link>
       </p>
@@ -353,12 +362,12 @@ function QuotaLine({ remaining, total, lifetime, showError }: { remaining: numbe
   }
   if (lifetime) {
     return (
-      <p className="tabular mt-2 text-sm text-fg-muted">
+      <p className="tabular text-xs text-fg-muted">
         Uses 1 of your {remaining} remaining free {remaining === 1 ? 'analysis' : 'analyses'}. The Free plan includes {total} in total.
       </p>
     );
   }
-  return <p className="tabular mt-2 text-sm text-fg-muted">Uses 1 of your {remaining} analyses this month.</p>;
+  return <p className="tabular text-xs text-fg-muted">Uses 1 of your {remaining} analyses this month.</p>;
 }
 
 export default NewAnalysis;
