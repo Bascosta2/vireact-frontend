@@ -16,8 +16,8 @@ export const legal = {
   copyrightEmail: 'support@vireact.io',
   governingState: '',
   minimumAge: 13,
-  privacyUpdated: 'December 16, 2026',
-  termsUpdated: 'December 16, 2026',
+  privacyUpdated: 'December 18, 2026',
+  termsUpdated: 'December 18, 2026',
   cookiesUpdated: 'December 16, 2026',
   accessibilityUpdated: 'December 16, 2026',
 } as const;

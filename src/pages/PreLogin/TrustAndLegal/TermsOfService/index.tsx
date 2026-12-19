@@ -92,8 +92,8 @@ function TermsOfService() {
             <H2 id="ai">5. AI results</H2>
             <p>
                 Vireact uses AI to score videos, estimate views, write feedback, scripts and coach replies, and plan and make edits. AI output can
-                be wrong, incomplete or similar to output other people receive. View estimates and scores are predictions, not guarantees of
-                views, followers or income. Review everything before you post or rely on it. You are responsible for what you publish.
+                be wrong, incomplete or similar to output other people receive. Scores, view estimates and breakout chances are predictions,
+                not guarantees of views, followers or income. Review everything before you post or rely on it. You are responsible for what you publish.
             </p>
             <p>
                 As between you and us, you own the edited videos and other output Vireact makes for you from your content, as far as the law

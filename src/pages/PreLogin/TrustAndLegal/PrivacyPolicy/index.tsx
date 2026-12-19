@@ -29,7 +29,7 @@ const processors: [string, string][] = [
     ['Replicate', 'generates images for animated videos, when that feature is on'],
     ['Bright Data', 'collects public information about public TikTok posts (see section 1)'],
     ['Stripe', 'handles payments; we never see or store your full card number'],
-    ['Resend', 'sends account and notification emails'],
+    ['Resend', 'sends account, billing and notification emails, including the optional "How did it do?" reminder'],
     ['Mailchimp', 'sends the free guide and the emails you sign up for'],
     ['PostHog', 'product analytics and session recordings'],
     ['Sentry', 'error reports so we can fix bugs'],
@@ -56,7 +56,7 @@ function PrivacyPolicy() {
                 <li><strong>Account details:</strong> your name, email address and password (stored only as a secure hash). If you sign in with Google, we receive your name, email address and profile picture from Google.</li>
                 <li><strong>Videos you upload</strong> and what we produce from them: transcripts, frames, scores, feedback, view estimates, edit plans and edited videos.</li>
                 <li><strong>Things you type:</strong> messages to the AI coach, script requests, editing briefs and story ideas, quiz answers, and messages you send through the contact form.</li>
-                <li><strong>Performance numbers you enter</strong>, such as the views a posted video received.</li>
+                <li><strong>Account numbers you enter</strong>: where you post, your follower count and about how many views your videos usually get (used to size your view estimates), and the views a posted video received.</li>
                 <li><strong>Billing details:</strong> your plan and subscription status. Card details go directly to Stripe.</li>
             </List>
             <H3>Information collected automatically</H3>
@@ -200,7 +200,9 @@ function PrivacyPolicy() {
             <H2 id="security">10. Security</H2>
             <p>
                 Data travels over encrypted connections (HTTPS). Passwords are hashed and connected-account tokens are encrypted. Access to
-                production systems is limited and protected by keys. No system is perfectly secure; if a breach affects your information we will
+                production systems is limited and protected by keys. A small number of people at Vireact can open your account's videos, results
+                and coach conversations, only to give you support, fix problems, check that results are accurate and keep Vireact safe; that
+                access needs a private admin key. No system is perfectly secure; if a breach affects your information we will
                 tell you and the authorities as the law requires.
             </p>
 
