@@ -6,6 +6,7 @@ import { isMachineName, videoName, displayVideoTitle } from './video-file';
 import { buildNotices } from './notifications';
 import { forgetRecent, rememberRecent, renameRecent, resetRecentForTests, togglePinned } from './recent-items';
 import { APP_COMMANDS, commandForShortcut, matchCommands } from './app-commands';
+import { shellPages } from './app-nav';
 import { updatedLabel } from './updated-label';
 import { DEFAULT_HOME_LAYOUT, isDefaultLayout, moveWidget, sanitizeLayout, setWidgetHidden } from '@/pages/User/Dashboard/home-layout';
 import { videoHistory } from '@/pages/User/Chat/video-history';
@@ -130,6 +131,32 @@ describe('recently opened', () => {
     expect((JSON.parse(store.get('vireact_recent_items_v1')!) as { id: string; title: string }[]).find((x) => x.id === 'v9')!.title).toBe('Nine');
     forgetRecent('v9');
     expect(ids()).not.toContain('v9');
+  });
+});
+
+describe('signed-in navigation', () => {
+  it('orders the compact labels and keeps the current video when switching views', () => {
+    const pages = shellPages('/videos/example/coach', { skills: true, accounts: true });
+    expect(pages.map((p) => p.name)).toEqual([
+      'Home', 'Library', 'Reports', 'Coach', 'Scripts', 'Skills Editor', 'Analytics', 'Accounts', 'Settings',
+    ]);
+    expect(pages.filter((p) => p.view).map((p) => p.to)).toEqual([
+      '/videos/example', '/videos/example/coach', '/videos/example/scripts',
+    ]);
+    expect(pages.filter((p) => p.active).map((p) => p.name)).toEqual(['Coach']);
+  });
+
+  it('shows only granted tools and uses hub links when no video is open', () => {
+    const pages = shellPages('/dashboard', { skills: false, accounts: false });
+    expect(pages.map((p) => p.to)).toEqual([
+      '/dashboard', '/videos', '/reports', '/coach', '/scripts', '/analytics', '/settings',
+    ]);
+    const accountsOnly = shellPages('/accounts', { skills: false, accounts: true });
+    expect(accountsOnly.find((p) => p.active)?.name).toBe('Accounts');
+    expect(accountsOnly.some((p) => p.id === 'skills')).toBe(false);
+    const editorOnly = shellPages('/editor/project', { skills: true, accounts: false });
+    expect(editorOnly.find((p) => p.active)?.name).toBe('Skills Editor');
+    expect(editorOnly.some((p) => p.id === 'accounts')).toBe(false);
   });
 });
 
