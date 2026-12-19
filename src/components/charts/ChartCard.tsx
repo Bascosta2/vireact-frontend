@@ -18,16 +18,16 @@ export function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <section className={cn('min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-5', className)}>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-fg">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-sm text-fg-muted">{subtitle}</p>}
-        </div>
+    <section className={cn('flex min-w-0 flex-col', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="app-section-title">{title}</h2>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      {legend && <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">{legend}</div>}
-      {children}
+      {subtitle && <p className="mt-1 text-sm text-fg-muted">{subtitle}</p>}
+      <div className="app-panel mt-3 flex-1 p-3 sm:p-4">
+        {legend && <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">{legend}</div>}
+        {children}
+      </div>
     </section>
   );
 }
@@ -51,7 +51,7 @@ export function LegendKey({ color, shape = 'line', label }: { color: string; sha
 /** Tooltip body: value leads, label follows (dataviz interaction rule). */
 export function TooltipBox({ title, rows }: { title: string; rows: { label: string; value: string; color?: string }[] }) {
   return (
-    <div className="max-w-[240px] rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs shadow-lg">
+    <div className="app-panel max-w-[240px] border-control bg-surface-raised px-3 py-2 text-xs">
       <p className="mb-1 truncate text-fg-muted">{title}</p>
       {rows.map((r) => (
         <p key={r.label} className="flex items-center gap-2">

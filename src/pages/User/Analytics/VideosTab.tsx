@@ -6,9 +6,9 @@ import { Select } from '@/components/app/Select';
 import { Skeleton } from '@/components/app/Skeleton';
 import { EmptyState } from '@/components/app/EmptyState';
 import { Button, ButtonLink } from '@/components/app/Button';
-import { ScoreRing } from '@/components/app/ScoreRing';
-import { formatCompact, formatShortDate } from '@/components/charts/chart-theme';
-import { displayVideoTitle } from '@/lib/video-file';
+import { ScoreLabel } from '@/components/app/ScoreLabel';
+import { formatCompact } from '@/components/charts/chart-theme';
+import { displayVideoTitle, formatAppDate } from '@/lib/video-file';
 import { cn } from '@/lib/utils';
 import { OUTCOME_GLYPH, OUTCOME_META, PLATFORM_LABELS } from './labels';
 import type { OpenLog } from './index';
@@ -23,7 +23,7 @@ function OutcomeBadge({ row }: { row: AnalyticsVideoRow }) {
   if (!row.outcome) return <span className="text-xs text-fg-subtle">–</span>;
   const meta = OUTCOME_META[row.outcome];
   return (
-    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium', meta.badge)}>
+    <span className={cn('app-badge whitespace-nowrap bg-surface-raised', meta.badge)}>
       <span aria-hidden="true">{OUTCOME_GLYPH[row.outcome]}</span>
       {meta.label}
     </span>
@@ -32,9 +32,9 @@ function OutcomeBadge({ row }: { row: AnalyticsVideoRow }) {
 
 function Thumb({ row }: { row: AnalyticsVideoRow }) {
   return row.thumbnailUrl ? (
-    <img src={row.thumbnailUrl} alt="" loading="lazy" className="h-14 w-10 shrink-0 rounded-md bg-canvas object-cover" />
+    <img src={row.thumbnailUrl} alt="" loading="lazy" className="h-10 w-7 shrink-0 rounded bg-canvas object-cover" />
   ) : (
-    <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-md bg-canvas text-fg-subtle">
+    <span className="flex h-10 w-7 shrink-0 items-center justify-center rounded bg-canvas text-fg-subtle">
       <Film className="h-4 w-4" aria-hidden="true" />
     </span>
   );
@@ -72,7 +72,7 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
   }
   if (!rows) {
     return (
-      <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
+      <p role="alert" className="app-panel p-4 text-sm text-danger">
         {error}
       </p>
     );
@@ -98,9 +98,9 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Select id="analytics-video-filter" label="Show" value={filter} options={FILTERS} onChange={setFilter} className="w-52" />
-        <p className="text-sm text-fg-muted">
-          {rows.length - needs} of {rows.length} videos have real results.
+        <Select id="analytics-video-filter" label="Show" value={filter} options={FILTERS} onChange={setFilter} className="w-44 flex-none" />
+        <p className="app-label tabular">
+          {rows.length - needs} of {rows.length} results logged
         </p>
       </div>
       {error && (
@@ -110,47 +110,47 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
       )}
 
       {visible.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">Nothing matches this filter.</p>
+        <p className="app-panel p-6 text-center text-sm text-fg-muted">Nothing matches this filter.</p>
       ) : (
         <>
           {/* Desktop: table */}
-          <div className="hidden overflow-hidden rounded-xl border border-line bg-surface md:block">
-            <table className="w-full text-left text-sm">
+          <div className="app-panel hidden overflow-x-auto lg:block">
+            <table className="app-table text-left text-sm whitespace-nowrap">
               <caption className="sr-only">Your analyzed videos with predicted and real views</caption>
-              <thead className="border-b border-line text-xs text-fg-muted">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">Video</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Score</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Predicted</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Posted</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Real views</th>
-                  <th scope="col" className="px-3 py-3 font-medium">Result</th>
-                  <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
+                  <th scope="col">Video</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Predicted</th>
+                  <th scope="col">Posted</th>
+                  <th scope="col">Real views</th>
+                  <th scope="col">Result</th>
+                  <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {visible.map((r) => (
-                  <tr key={r.videoId} className="hover:bg-white/[0.02]">
-                    <td className="px-4 py-3">
+                  <tr key={r.videoId} className="app-row">
+                    <td className="w-full min-w-56 max-w-0">
                       <div className="flex min-w-0 items-center gap-3">
                         <Thumb row={r} />
                         <div className="min-w-0">
-                          <Link to={`/videos/${r.videoId}`} className="app-focus block max-w-[22rem] truncate rounded font-medium text-fg hover:underline">
+                          <Link to={`/videos/${r.videoId}`} className="app-focus block truncate rounded font-medium text-fg hover:underline" title={displayVideoTitle(r.title, r.createdAt)}>
                             {displayVideoTitle(r.title, r.createdAt)}
                           </Link>
-                          <p className="text-xs text-fg-muted">Analyzed {formatShortDate(r.createdAt)}</p>
+                          <p className="text-xs text-fg-muted">Analyzed {formatAppDate(r.createdAt)}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3">
-                      <ScoreRing score={r.score} size={36} />
+                    <td>
+                      <ScoreLabel score={r.score} />
                     </td>
-                    <td className="tabular px-3 py-3 text-fg-muted">{predicted(r)}</td>
-                    <td className="px-3 py-3 text-fg-muted">
-                      {r.postedAt ? formatShortDate(r.postedAt) : '–'}
+                    <td className="text-fg-muted">{predicted(r)}</td>
+                    <td className="text-fg-muted">
+                      {r.postedAt ? formatAppDate(r.postedAt) : '–'}
                       {r.platform && <span className="block text-xs text-fg-subtle">{PLATFORM_LABELS[r.platform] ?? r.platform}</span>}
                     </td>
-                    <td className="tabular px-3 py-3">
+                    <td>
                       {r.latestViews != null ? (
                         <>
                           <span className="font-semibold text-fg">{formatCompact(r.latestViews)}</span>
@@ -162,10 +162,10 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
                         <span className="text-fg-subtle">Not logged</span>
                       )}
                     </td>
-                    <td className="px-3 py-3">
+                    <td>
                       <OutcomeBadge row={r} />
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="text-right">
                       <Button size="sm" variant="secondary" onClick={() => onLog(r.videoId, displayVideoTitle(r.title, r.createdAt))}>
                         {r.latestViews == null ? 'Log results' : 'Update'}
                       </Button>
@@ -176,10 +176,10 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
             </table>
           </div>
 
-          {/* Mobile: cards */}
-          <ul className="space-y-3 md:hidden">
+          {/* Narrow screens: stack the same data inside each row. */}
+          <ul className="app-panel lg:hidden">
             {visible.map((r) => (
-              <li key={r.videoId} className="rounded-xl border border-line bg-surface p-3">
+              <li key={r.videoId} className="app-row p-3">
                 <div className="flex items-start gap-3">
                   <Thumb row={r} />
                   <div className="min-w-0 flex-1">
@@ -187,14 +187,15 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
                       {displayVideoTitle(r.title, r.createdAt)}
                     </Link>
                     <p className="text-xs text-fg-muted">
-                      Analyzed {formatShortDate(r.createdAt)}
-                      {r.postedAt && ` · posted ${formatShortDate(r.postedAt)}`}
+                      Analyzed {formatAppDate(r.createdAt)}
+                      {r.postedAt && ` · posted ${formatAppDate(r.postedAt)}`}
+                      {r.platform && ` · ${PLATFORM_LABELS[r.platform] ?? r.platform}`}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <OutcomeBadge row={r} />
                     </div>
                   </div>
-                  <ScoreRing score={r.score} size={36} />
+                  <ScoreLabel score={r.score} />
                 </div>
                 <dl className="tabular mt-3 grid grid-cols-2 gap-2 text-xs">
                   <div>
@@ -203,7 +204,9 @@ export default function VideosTab({ onLog, dataVersion }: { onLog: OpenLog; data
                   </div>
                   <div>
                     <dt className="text-fg-subtle">Real views</dt>
-                    <dd className="font-semibold text-fg">{r.latestViews != null ? formatCompact(r.latestViews) : 'Not logged'}</dd>
+                    <dd className="font-semibold text-fg">
+                      {r.latestViews != null ? `${formatCompact(r.latestViews)} · ${r.snapshotCount} count${r.snapshotCount === 1 ? '' : 's'}` : 'Not logged'}
+                    </dd>
                   </div>
                 </dl>
                 <Button size="sm" fullWidth className="mt-3" variant="secondary" onClick={() => onLog(r.videoId, displayVideoTitle(r.title, r.createdAt))}>

@@ -1,7 +1,6 @@
-/**
- * Shared chart styling for Recharts. Colors are CSS variables from styles/app-tokens.css (SVG presentation
- * attributes accept var()), so charts follow the tokens. See the --app-chart-* comment there for validation.
- */
+import { formatAppDate } from '@/lib/video-file';
+
+/** SVG presentation attributes accept the same semantic tokens as the app. */
 export const CHART = {
   series1: 'var(--app-chart-1)',
   series2: 'var(--app-chart-2)',
@@ -15,7 +14,8 @@ export const CHART = {
   muted: 'var(--app-text-secondary)',
 } as const;
 
-export const AXIS_TICK = { fill: CHART.axis, fontSize: 11 };
+export const AXIS_TICK = { fill: CHART.axis, fontSize: 12 };
+export const GRID_PROPS = { stroke: CHART.grid, strokeWidth: 1, vertical: false } as const;
 
 /** Recessive axes: no axis line, no tick marks. */
 export const AXIS_PROPS = { tickLine: false, axisLine: false, tick: AXIS_TICK } as const;
@@ -26,8 +26,11 @@ const full = new Intl.NumberFormat('en-US');
 export const formatCompact = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? '–' : compact.format(n));
 export const formatNumber = (n: number | null | undefined): string => (n == null || !Number.isFinite(n) ? '–' : full.format(n));
 
+// Day-only values are calendar dates, not midnight UTC. Keep ticks and detail labels on the same day.
+const localDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
+export const formatChartDate = (iso: string) => formatAppDate(localDate(iso));
+
 export const formatShortDate = (iso: string | null | undefined): string => {
   if (!iso) return '';
-  const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return localDate(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };

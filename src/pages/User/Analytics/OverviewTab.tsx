@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownRight, ArrowUpRight, BarChart3, ClipboardList, Lightbulb, Minus, Plus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, BarChart3, Minus, Plus } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   ComposedChart,
+  LabelList,
   Line,
   LineChart,
-  ReferenceLine,
   ResponsiveContainer,
   Scatter,
   Tooltip,
@@ -20,12 +20,13 @@ import { getAnalyticsOverview, apiErrorMessage, type AnalyticsOverview, type Ana
 import { Select } from '@/components/app/Select';
 import { Skeleton } from '@/components/app/Skeleton';
 import { EmptyState } from '@/components/app/EmptyState';
-import { Button, ButtonLink } from '@/components/app/Button';
+import { ButtonLink } from '@/components/app/Button';
 import { ChartCard, LegendKey, TooltipBox } from '@/components/charts/ChartCard';
-import { AXIS_PROPS, CHART, formatCompact, formatNumber, formatShortDate } from '@/components/charts/chart-theme';
-import { displayVideoTitle } from '@/lib/video-file';
+import { AXIS_PROPS, CHART, GRID_PROPS, formatChartDate, formatCompact, formatNumber, formatShortDate } from '@/components/charts/chart-theme';
+import { displayVideoTitle, scoreWord } from '@/lib/video-file';
 import { cn } from '@/lib/utils';
 import { CHECK_LABELS, OUTCOME_GLYPH, OUTCOME_META } from './labels';
+import { AverageScore, OverviewSummary, ResultsNotice } from './OverviewSummary';
 import type { OpenLog } from './index';
 
 const RANGE_OPTIONS = [
@@ -48,19 +49,6 @@ function Delta({ value, suffix = '' }: { value: number | null; suffix?: string }
       {value}
       {suffix}
     </span>
-  );
-}
-
-function Kpi({ label, value, hint, delta }: { label: string; value: string; hint?: string; delta?: number | null }) {
-  return (
-    <div className="min-w-0 rounded-xl border border-line bg-surface p-4">
-      <p className="app-label truncate">{label}</p>
-      <p className="tabular mt-2 flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold text-fg">
-        {value}
-        {delta !== undefined && <Delta value={delta ?? null} />}
-      </p>
-      {hint && <p className="mt-1 truncate text-xs text-fg-muted">{hint}</p>}
-    </div>
   );
 }
 
@@ -108,18 +96,14 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
   if (!data && loading) {
     return (
       <div className="space-y-4" aria-busy="true">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
+        <Skeleton className="h-72 md:h-28" />
         <Skeleton className="h-72" />
       </div>
     );
   }
   if (!data) {
     return (
-      <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
+      <p role="alert" className="app-panel p-4 text-sm text-danger">
         {error}
       </p>
     );
@@ -149,58 +133,19 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
 
   return (
     <div className={cn('space-y-6 transition-opacity duration-200', loading && 'opacity-60')} aria-busy={loading}>
-      <div className="flex flex-wrap items-center gap-3">
-        <Select id="analytics-range" label="Time range" value={range} options={RANGE_OPTIONS} onChange={(v) => setRange(v as AnalyticsRange)} className="w-48" />
+      <div>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2>Performance</h2>
+          <Select id="analytics-range" label="Time range" value={range} options={RANGE_OPTIONS} onChange={(v) => setRange(v as AnalyticsRange)} className="w-40 flex-none" />
+        </div>
         {error && (
           <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
+        <OverviewSummary kpis={kpis} accuracy={accuracy} />
+        <ResultsNotice videos={data.needsResults} onLog={onLog} onShowVideos={onShowVideos} />
       </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Kpi label="Average score" value={kpis.avgScore != null ? String(kpis.avgScore) : '–'} delta={kpis.scoreDelta} hint={kpis.prevAvgScore != null ? `vs ${kpis.prevAvgScore} the period before` : 'across this range'} />
-        <Kpi label="Videos analyzed" value={formatNumber(kpis.videosAnalyzed)} hint={kpis.bestScore != null ? `best score ${kpis.bestScore}` : undefined} />
-        <Kpi label="Views logged" value={formatCompact(kpis.viewsLogged)} hint={`from ${kpis.resultsLogged} post${kpis.resultsLogged === 1 ? '' : 's'}`} />
-        <Kpi
-          label="Prediction accuracy"
-          value={accuracy.withinRate != null ? `${Math.round(accuracy.withinRate * 100)}%` : '–'}
-          hint={accuracy.total ? `${accuracy.within} of ${accuracy.total} landed in range` : 'log results to measure'}
-        />
-        <Kpi label="Posts per week" value={kpis.postsPerWeek != null ? String(kpis.postsPerWeek) : '–'} hint={kpis.weeklyStreak ? `${kpis.weeklyStreak}-week analysis streak` : 'add post dates to track'} />
-      </div>
-
-      {data.needsResults.length > 0 && (
-        <section className="rounded-xl border border-accent/30 bg-accent-tint p-4" aria-labelledby="needs-results-title">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <ClipboardList className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-              <div>
-                <h2 id="needs-results-title" className="text-sm font-semibold text-fg">
-                  Log your real views
-                </h2>
-                <p className="mt-0.5 text-sm text-fg-muted">
-                  {data.needsResults.length === 1 ? 'One video is' : `${data.needsResults.length} videos are`} waiting for results. Real numbers are what make your predictions and your plan accurate.
-                </p>
-              </div>
-            </div>
-            {data.needsResults.length > 3 && (
-              <Button size="sm" variant="ghost" onClick={onShowVideos}>
-                See all
-              </Button>
-            )}
-          </div>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {data.needsResults.slice(0, 3).map((v) => (
-              <li key={v.videoId}>
-                <Button size="sm" variant="secondary" onClick={() => onLog(v.videoId, title(v.title))} className="max-w-[16rem]">
-                  <span className="truncate">{title(v.title)}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <ChartCard
         title="Virality score over time"
@@ -225,21 +170,20 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
             <p className="flex h-full items-center justify-center text-sm text-fg-muted">No analyses in this range.</p>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={scorePoints} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
-                <CartesianGrid stroke={CHART.grid} vertical={false} />
+              <ComposedChart data={scorePoints} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+                <CartesianGrid {...GRID_PROPS} />
                 <XAxis dataKey="i" type="number" domain={[-0.5, scorePoints.length - 0.5]} ticks={scorePoints.map((p) => p.i)} tickFormatter={(i: number) => scorePoints[i]?.label ?? ''} {...AXIS_PROPS} interval="preserveStartEnd" minTickGap={24} />
-                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} {...AXIS_PROPS} width={40} />
-                <ReferenceLine y={75} stroke={CHART.grid} strokeDasharray="4 4" label={{ value: 'Strong', position: 'insideTopRight', fill: CHART.axis, fontSize: 10 }} />
-                <ReferenceLine y={50} stroke={CHART.grid} strokeDasharray="4 4" label={{ value: 'Average', position: 'insideTopRight', fill: CHART.axis, fontSize: 10 }} />
+                <YAxis domain={[0, 100]} ticks={[0, 20, 40, 70, 100]} {...AXIS_PROPS} width={68}
+                  tickFormatter={(v: number) => v === 40 || v === 70 ? `${scoreWord(v)} ${v}` : String(v)} />
                 <Tooltip
                   cursor={{ stroke: CHART.axis, strokeWidth: 1 }}
                   content={({ active, payload }) => {
                     const p = active ? payload?.[0]?.payload : null;
                     return p ? (
                       <TooltipBox
-                        title={`${p.title} · ${p.label}`}
+                        title={`${p.title} · ${formatChartDate(p.date)}`}
                         rows={[
-                          { label: 'score', value: String(p.score), color: CHART.series1 },
+                          { label: 'score', value: `${p.score} ${scoreWord(Math.round(p.score))}`, color: CHART.series1 },
                           { label: '5-video average', value: String(p.rollingAvg ?? '–'), color: CHART.series2 },
                         ]}
                       />
@@ -266,17 +210,17 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
       </ChartCard>
 
       <section aria-labelledby="checks-title">
-        <h2 id="checks-title" className="mb-3 text-sm font-semibold text-fg">
+        <h2 id="checks-title" className="mb-3">
           What's improving
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="app-panel grid grid-cols-2 md:grid-cols-4">
           {data.checkTrends.map((t) => {
             const series = data.checkSeries.map((w) => ({ week: w.week, v: w[t.check] })).filter((w) => w.v != null);
             return (
-              <div key={t.check} className="min-w-0 rounded-xl border border-line bg-surface p-4">
+              <div key={t.check} className="min-w-0 border-line p-4 even:border-l max-md:nth-[n+3]:border-t md:not-first:border-l">
                 <p className="app-label">{CHECK_LABELS[t.check]}</p>
-                <p className="tabular mt-1 flex items-baseline gap-2 text-xl font-semibold text-fg">
-                  {t.average ?? '–'}
+                <p className="tabular mt-1 flex flex-wrap items-baseline gap-x-2 text-xl font-semibold text-fg">
+                  <AverageScore score={t.average} />
                   <Delta value={t.delta} />
                 </p>
                 <div className="mt-2 h-10" role="img" aria-label={`${CHECK_LABELS[t.check]} average ${t.average ?? 'not available'} by week`}>
@@ -305,43 +249,32 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
               ? `${accuracy.beat} beat, ${accuracy.within} within, ${accuracy.under} under the predicted range.`
               : 'Log real views to see how your videos did against their prediction.'
           }
-          legend={
-            predictionRows.length > 0 && (
-              <>
-                <LegendKey color={CHART.band} shape="block" label="Predicted range" />
-                {(['beat', 'within', 'under'] as const).map((o) => (
-                  <LegendKey key={o} color={OUTCOME_META[o].color} shape={OUTCOME_META[o].shape} label={OUTCOME_META[o].label} />
-                ))}
-              </>
-            )
-          }
         >
           {predictionRows.length === 0 ? (
             <p className="py-8 text-center text-sm text-fg-muted">No results logged in this range yet.</p>
           ) : (
             <ul className="space-y-3" aria-label="Predicted range and real views per video, log scale">
               {[...predictionRows].reverse().map((r) => {
-                const meta = r.outcome ? OUTCOME_META[r.outcome] : OUTCOME_META.within;
                 const left = r.low != null ? logPos(r.low) : null;
                 const right = r.high != null ? logPos(r.high) : null;
                 return (
-                  <li key={r.videoId}>
+                  <li key={r.videoId} className="border-line not-first:border-t not-first:pt-3">
                     <div className="flex items-baseline justify-between gap-3 text-xs">
                       <button type="button" onClick={() => navigate(`/videos/${r.videoId}`)} className="app-focus min-w-0 truncate rounded text-left text-fg hover:underline">
                         {title(r.title)}
                       </button>
-                      <span className="tabular shrink-0 text-fg-muted">
-                        <span className="font-semibold text-fg">{formatCompact(r.actual)}</span> real · {formatCompact(r.low)}–{formatCompact(r.high)} predicted
-                        {r.outcome && <span className="sr-only">, {OUTCOME_META[r.outcome].label}</span>}
-                      </span>
+                      {r.outcome && <span className="app-label shrink-0">{OUTCOME_META[r.outcome].label}</span>}
                     </div>
-                    <div className="relative mt-1.5 h-3 rounded-full bg-white/[0.04]" aria-hidden="true">
+                    <p className="tabular mt-1 text-xs text-fg-muted">
+                      <span className="font-semibold text-fg">{formatCompact(r.actual)}</span> real · {formatCompact(r.low)}–{formatCompact(r.high)} predicted
+                    </p>
+                    <div className="relative my-2 h-1.5 bg-line" aria-hidden="true">
                       {left != null && right != null && (
-                        <div className="absolute inset-y-0 rounded-full" style={{ left: `${left}%`, width: `${Math.max(1.5, right - left)}%`, background: CHART.band }} />
+                        <div className="absolute inset-y-0 bg-fg-muted" style={{ left: `${left}%`, width: `${Math.max(1.5, right - left)}%` }} />
                       )}
                       <span
-                        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-[13px] leading-none"
-                        style={{ left: `${logPos(Math.max(1, r.actual))}%`, color: meta.color, textShadow: '0 0 0 2px var(--app-surface)' }}
+                        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm leading-none text-accent"
+                        style={{ left: `${logPos(Math.max(1, r.actual))}%` }}
                       >
                         {OUTCOME_GLYPH[r.outcome ?? 'within']}
                       </span>
@@ -371,8 +304,8 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
             <>
               <div className="h-56" role="img" aria-label={`Real views for ${viewBars.length} posts, highest ${formatNumber(Math.max(...viewBars.map((b) => b.views)))}.`}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={viewBars} margin={{ top: 8, right: 8, bottom: 0, left: -8 }} barCategoryGap={2}>
-                    <CartesianGrid stroke={CHART.grid} vertical={false} />
+                  <BarChart data={viewBars} margin={{ top: 16, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
+                    <CartesianGrid {...GRID_PROPS} />
                     <XAxis dataKey="label" {...AXIS_PROPS} minTickGap={16} />
                     <YAxis
                       {...AXIS_PROPS}
@@ -383,15 +316,22 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
                       tickFormatter={formatCompact}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                      cursor={{ fill: CHART.grid }}
                       content={({ active, payload }) => {
                         const b = active ? payload?.[0]?.payload : null;
-                        return b ? <TooltipBox title={`${b.title} · ${b.label}`} rows={[{ label: 'views', value: formatNumber(b.views), color: CHART.series1 }, { label: 'score', value: String(b.score ?? '–') }]} /> : null;
+                        return b ? (
+                          <TooltipBox
+                            title={`${b.title} · ${formatChartDate(b.date)}`}
+                            rows={[
+                              { label: 'views', value: formatNumber(b.views), color: CHART.series1 },
+                              { label: 'score', value: b.score == null ? '–' : `${b.score} ${scoreWord(Math.round(b.score))}` },
+                            ]}
+                          />
+                        ) : null;
                       }}
                     />
                     <Bar
                       dataKey={logScale ? 'plotViews' : 'views'}
-                      radius={[4, 4, 0, 0]}
                       maxBarSize={36}
                       isAnimationActive={false}
                       cursor="pointer"
@@ -400,6 +340,9 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
                       {viewBars.map((b) => (
                         <Cell key={b.videoId} fill={CHART.series1} fillOpacity={selectedPost && selectedPost !== b.videoId ? 0.4 : 1} />
                       ))}
+                      {viewBars.length <= 4 && (
+                        <LabelList dataKey="views" position="top" fill={CHART.muted} fontSize={12} formatter={(v) => formatCompact(Number(v))} />
+                      )}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -412,8 +355,8 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
                   {selected.snapshots.length >= 2 ? (
                     <div className="mt-2 h-28" role="img" aria-label={`Growth from ${formatNumber(selected.snapshots[0].views)} to ${formatNumber(selected.views)} views`}>
                       <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={selected.snapshots.map((s) => ({ ...s, label: s.hoursSincePost != null ? (s.hoursSincePost < 48 ? `${Math.round(s.hoursSincePost)}h` : `d${Math.round(s.hoursSincePost / 24)}`) : formatShortDate(s.capturedAt) }))} margin={{ top: 6, right: 8, bottom: 0, left: -8 }}>
-                          <CartesianGrid stroke={CHART.grid} vertical={false} />
+                        <LineChart data={selected.snapshots.map((s) => ({ ...s, label: s.hoursSincePost != null ? (s.hoursSincePost < 48 ? `${Math.round(s.hoursSincePost)}h` : `d${Math.round(s.hoursSincePost / 24)}`) : formatShortDate(s.capturedAt) }))} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+                          <CartesianGrid {...GRID_PROPS} />
                           <XAxis dataKey="label" {...AXIS_PROPS} />
                           <YAxis {...AXIS_PROPS} width={48} tickFormatter={formatCompact} />
                           <Tooltip
@@ -430,7 +373,7 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
                   ) : (
                     <p className="mt-1 text-sm text-fg-muted">
                       Log this post again in a few days to see its growth curve.{' '}
-                      <button type="button" onClick={() => onLog(selected.videoId, selected.title)} className="app-focus rounded font-medium text-accent hover:underline">
+                      <button type="button" onClick={() => onLog(selected.videoId, selected.title)} className="app-focus rounded font-medium text-fg underline underline-offset-2">
                         Log a count
                       </button>
                     </p>
@@ -442,13 +385,12 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
         </ChartCard>
       </div>
 
-      <section aria-labelledby="insights-title" className="rounded-xl border border-line bg-surface p-4 sm:p-5">
-        <h2 id="insights-title" className="flex items-center gap-2 text-sm font-semibold text-fg">
-          <Lightbulb className="h-4 w-4 text-accent" aria-hidden="true" />
+      <section aria-labelledby="insights-title">
+        <h2 id="insights-title">
           What drives your views
         </h2>
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
-          <div>
+        <div className="app-panel mt-3 grid md:grid-cols-2">
+          <div className="min-w-0 p-4">
             <p className="app-label">Scores that matched real views</p>
             {data.drivers?.length ? (
               <ul className="mt-2 space-y-2 text-sm">
@@ -464,7 +406,7 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
               <p className="mt-2 text-sm text-fg-muted">Log real views for 5 videos to see which scores actually move your views. You have {data.totals.withResults}.</p>
             )}
           </div>
-          <div>
+          <div className="min-w-0 border-line p-4 max-md:border-t md:border-l">
             <p className="app-label">When your posts did best</p>
             {data.postingWindows ? (
               <>
@@ -489,17 +431,18 @@ export default function OverviewTab({ onLog, dataVersion, onShowVideos }: { onLo
                 </p>
                 <div className="mt-2 h-24" role="img" aria-label="Median views by weekday">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.postingWindows.days} margin={{ top: 4, right: 4, bottom: 0, left: -24 }} barCategoryGap={2}>
+                    <BarChart data={data.postingWindows.days} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap={2}>
+                      <CartesianGrid {...GRID_PROPS} />
                       <XAxis dataKey="label" {...AXIS_PROPS} tickFormatter={(l: string) => l.slice(0, 3)} />
-                      <YAxis {...AXIS_PROPS} width={40} tickFormatter={formatCompact} />
+                      <YAxis {...AXIS_PROPS} width={48} tickFormatter={formatCompact} />
                       <Tooltip
-                        cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                        cursor={{ fill: CHART.grid }}
                         content={({ active, payload }) => {
                           const d = active ? payload?.[0]?.payload : null;
                           return d ? <TooltipBox title={d.label} rows={[{ label: 'median views', value: formatNumber(d.medianViews), color: CHART.series1 }, { label: 'posts', value: String(d.posts) }]} /> : null;
                         }}
                       />
-                      <Bar dataKey="medianViews" fill={CHART.series1} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+                      <Bar dataKey="medianViews" fill={CHART.series1} maxBarSize={28} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

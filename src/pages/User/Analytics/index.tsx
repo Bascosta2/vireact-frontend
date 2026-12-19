@@ -63,10 +63,9 @@ function Analytics() {
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="py-6">
         <PageHeader
           title="Analytics"
-          subtitle="Track how your scores and real views change over time, and get a posting plan built from your own results."
           actions={
             <ButtonLink to="/new" variant="secondary">
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -74,11 +73,15 @@ function Analytics() {
             </ButtonLink>
           }
         />
-        <Tabs tabs={TABS} value={tab} onChange={setTab} label="Analytics sections">
-          {tab === 'overview' && <OverviewTab onLog={openLog} dataVersion={dataVersion} onShowVideos={() => setTab('videos')} />}
-          {tab === 'videos' && <VideosTab onLog={openLog} dataVersion={dataVersion} />}
-          {tab === 'strategy' && <StrategyTab onLog={openLog} dataVersion={dataVersion} />}
-        </Tabs>
+        <div className="[&_[role=tablist]]:gap-x-5 [&_[role=tablist]]:border-b [&_[role=tablist]]:border-line
+          [&_[role=tab]]:h-10 [&_[role=tab]]:rounded-none [&_[role=tab]]:border-b-2 [&_[role=tab]]:border-transparent
+          [&_[role=tab]]:bg-transparent [&_[role=tab]]:px-0 [&_[role=tab]]:font-medium [&_[role=tab][aria-selected=true]]:border-fg">
+          <Tabs tabs={TABS} value={tab} onChange={setTab} label="Analytics sections">
+            {tab === 'overview' && <OverviewTab onLog={openLog} dataVersion={dataVersion} onShowVideos={() => setTab('videos')} />}
+            {tab === 'videos' && <VideosTab onLog={openLog} dataVersion={dataVersion} />}
+            {tab === 'strategy' && <StrategyTab onLog={openLog} dataVersion={dataVersion} />}
+          </Tabs>
+        </div>
       </div>
       <PerformanceLogDialog
         videoId={logId}
