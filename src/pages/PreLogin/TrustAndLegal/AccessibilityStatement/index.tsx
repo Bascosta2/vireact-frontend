@@ -1,6 +1,6 @@
 import TrustLegalPage from '../TrustLegalPage';
 import { legal } from '@/content/legal';
-import { H2, In, List, Mail, Updated } from '../parts';
+import { H2, List, Reach, Updated } from '../parts';
 
 function AccessibilityStatement() {
     return (
@@ -32,8 +32,8 @@ function AccessibilityStatement() {
 
             <H2 id="contact">Tell us about a barrier</H2>
             <p>
-                If something stops you from using Vireact, email <Mail to={legal.supportEmail} /> or use the{' '}
-                <In to="/contact">contact form</In>. Tell us the page and what happened, and we will reply within a few business days. If you
+                If something stops you from using Vireact, tell us through{' '}
+                <Reach topic="support" />. Tell us the page and what happened, and we will reply within a few business days. If you
                 need information from our site in another format, ask and we will help.
             </p>
         </TrustLegalPage>

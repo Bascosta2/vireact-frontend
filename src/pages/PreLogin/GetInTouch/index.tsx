@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Formik, Form, Field } from 'formik';
 import * as Yup from 'yup';
 import axios from 'axios';
@@ -25,7 +25,7 @@ const ContactFormSchema = Yup.object().shape({
     .required('Write your message'),
 });
 
-const initialValues: ContactPayload = { name: '', email: '', topic: '' as ContactTopic, message: '', website: '' };
+const blankForm: ContactPayload = { name: '', email: '', topic: '' as ContactTopic, message: '', website: '' };
 
 const topicOptions: { value: ContactTopic; label: string }[] = [
   { value: 'support', label: 'Help with my account or a video' },
@@ -34,21 +34,30 @@ const topicOptions: { value: ContactTopic; label: string }[] = [
   { value: 'partnership', label: 'Partnership' },
   { value: 'press', label: 'Press' },
   { value: 'privacy', label: 'Privacy or data request' },
+  { value: 'copyright', label: 'Copyright notice' },
   { value: 'other', label: 'Something else' },
 ];
 
 const errorText = (err: unknown) => {
   if (axios.isAxiosError(err)) {
-    if (err.response?.status === 429) return `Too many messages from your network. Email us at ${legal.supportEmail} instead.`;
+    if (err.response?.status === 429) return 'Too many messages from your network. Please try again in an hour.';
     const msg = (err.response?.data as { message?: string } | undefined)?.message;
     if (err.response?.status === 400 && msg) return msg;
   }
-  return `We couldn't send your message. Please try again, or email ${legal.supportEmail}.`;
+  return legal.supportEmail
+    ? `We couldn't send your message. Please try again, or email ${legal.supportEmail}.`
+    : "We couldn't send your message. Please try again in a few minutes.";
 };
 
 function GetInTouch() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  // Links from the legal pages open the form on the right topic, e.g. /contact?topic=privacy.
+  const [params] = useSearchParams();
+  const askedTopic = params.get('topic');
+  const initialValues: ContactPayload = topicOptions.some((o) => o.value === askedTopic)
+    ? { ...blankForm, topic: askedTopic as ContactTopic }
+    : blankForm;
 
   return (
     <PreLoginPage>
@@ -68,11 +77,22 @@ function GetInTouch() {
                   <IoMail className="w-5 h-5 text-white" aria-hidden />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-lg font-semibold text-white">Email us</h2>
-                  <a href={`mailto:${legal.supportEmail}`} className="text-secondary hover:underline break-all">
-                    {legal.supportEmail}
-                  </a>
-                  <p className="text-gray-400 text-sm mt-1">A real person reads every message and replies by email.</p>
+                  {legal.supportEmail ? (
+                    <>
+                      <h2 className="text-lg font-semibold text-white">Email us</h2>
+                      <a href={`mailto:${legal.supportEmail}`} className="text-secondary hover:underline break-all">
+                        {legal.supportEmail}
+                      </a>
+                      <p className="text-gray-400 text-sm mt-1">A real person reads every message and replies by email.</p>
+                    </>
+                  ) : (
+                    <>
+                      <h2 className="text-lg font-semibold text-white">We reply by email</h2>
+                      <p className="text-gray-400 text-sm mt-1">
+                        A real person reads every message sent with this form and answers the email address you give us.
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -101,8 +121,8 @@ function GetInTouch() {
                 <div>
                   <h2 className="text-lg font-semibold text-white">Your data</h2>
                   <p className="text-gray-400 text-sm mt-1">
-                    To see, export or delete your data, pick “Privacy or data request” and send it from the email on your
-                    account. Details are in our <Link to="/privacy-policy" className="text-secondary hover:underline">Privacy Policy</Link>.
+                    To see, export or delete your data, pick “Privacy or data request” and give the email address on your
+                    account; we answer to that address. Details are in our <Link to="/privacy-policy" className="text-secondary hover:underline">Privacy Policy</Link>.
                   </p>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import Axios from '@/api';
 
-export type ContactTopic = 'support' | 'billing' | 'feedback' | 'partnership' | 'press' | 'privacy' | 'other';
+export type ContactTopic = 'support' | 'billing' | 'feedback' | 'partnership' | 'press' | 'privacy' | 'copyright' | 'other';
 
 export interface ContactPayload {
   name: string;

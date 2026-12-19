@@ -20,9 +20,15 @@ export const In = ({ to, children }: { to: string; children: ReactNode }) => (
     <Link to={to} className="text-secondary hover:underline">{children}</Link>
 );
 
-export const Mail = ({ to = legal.privacyEmail }: { to?: string }) => (
-    <a href={`mailto:${to}`} className="text-secondary hover:underline">{to}</a>
-);
+export type ReachTopic = 'support' | 'billing' | 'privacy' | 'copyright' | 'other';
+
+/** How to reach us: the support inbox when one is set, otherwise the contact form opened on the right topic. */
+export const Reach = ({ topic = 'other', children = 'our contact form' }: { topic?: ReachTopic; children?: ReactNode }) =>
+    legal.supportEmail ? (
+        <a href={`mailto:${legal.supportEmail}`} className="text-secondary hover:underline">{legal.supportEmail}</a>
+    ) : (
+        <In to={`${legal.contactPath}?topic=${topic}`}>{children}</In>
+    );
 
 export const Updated = ({ date }: { date: string }) => <p className="text-sm text-gray-400 -mt-4">Last updated: {date}</p>;
 

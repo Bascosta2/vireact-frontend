@@ -1,6 +1,6 @@
 import TrustLegalPage from '../TrustLegalPage';
 import { legal, legalPaths } from '@/content/legal';
-import { A, Contents, H2, H3, In, List, Mail, Updated } from '../parts';
+import { A, Contents, H2, H3, In, List, Reach, Updated } from '../parts';
 
 const sections = [
     ['collect', 'Information we collect'],
@@ -44,7 +44,7 @@ function PrivacyPolicy() {
             <p>
                 This policy explains what information {legal.companyName} (“Vireact”, “we”, “us”) collects when you use vireact.io and
                 the Vireact app, how we use it, who we share it with, and the choices you have. We wrote it to be read, not skimmed past.
-                If anything is unclear, email <Mail />.
+                If anything is unclear, ask us through <Reach topic="privacy" />.
             </p>
             <p className="font-medium text-white">The short version: we use your videos and data to give you results and to make Vireact better. We do not sell your personal information and we do not show you ads.</p>
 
@@ -72,7 +72,7 @@ function PrivacyPolicy() {
                 To learn what makes short videos perform, we collect publicly available information about public TikTok posts (such as view
                 counts, captions, hashtags, sound names and posting times) through a data provider, Bright Data. For a small sample we briefly
                 analyze the public video itself to measure things like cut timing, then delete the file. We do not use this to build profiles of
-                individual people. If you are a creator and want your public posts excluded, email <Mail />.
+                individual people. If you are a creator and want your public posts excluded, tell us through <Reach topic="privacy" />.
             </p>
 
             <H2 id="use">2. How we use it</H2>
@@ -111,7 +111,7 @@ function PrivacyPolicy() {
                 Vireact gets better by comparing what it predicted with what actually happened. For this we use measurements from your videos,
                 such as length, cut timing, pacing, hook type and scores, together with the performance numbers you enter or that your connected
                 accounts report. We use these measurements to improve our models; we do not hand your video files to anyone for training, and we
-                never publish your videos or identify you in anything we share. To opt out, email <Mail /> from your account email.
+                never publish your videos or identify you in anything we share. To opt out, tell us through <Reach topic="privacy" />, using the email address on your account.
             </p>
 
             <H2 id="share">5. Who we share it with</H2>
@@ -191,8 +191,8 @@ function PrivacyPolicy() {
                 <li>Ask us to <strong>see, export, correct or delete</strong> your personal information, or to stop using it to improve Vireact.</li>
             </List>
             <p>
-                To make a request, email <Mail /> from the email address on your account (so we know it is you), or use the{' '}
-                <In to="/contact">contact form</In> and choose “Privacy or data request”. We reply
+                To make a request, use <Reach topic="privacy">the contact form</Reach> and choose “Privacy or data request”, giving the email
+                address on your account. We answer to that address, so we know the request came from you. We reply
                 within 30 days. Depending on where you live (for example in the EU, the UK or California), you may have further rights, including
                 to complain to your data protection authority. We will never treat you differently for using your rights.
             </p>
@@ -209,7 +209,7 @@ function PrivacyPolicy() {
             <H2 id="children">11. Children</H2>
             <p>
                 Vireact is not for children under 13, and we do not knowingly collect their information. If you are under 18, use Vireact only
-                with a parent's or guardian's permission. If you believe a child under 13 has given us information, email <Mail /> and we will delete it.
+                with a parent's or guardian's permission. If you believe a child under 13 has given us information, tell us through <Reach topic="privacy" /> and we will delete it.
             </p>
 
             <H2 id="transfers">12. International transfers</H2>
@@ -241,7 +241,7 @@ function PrivacyPolicy() {
 
             <H2 id="contact">15. Contact</H2>
             <p>
-                Questions or requests about privacy: <Mail />, or the <In to="/contact">contact form</In>. The rules for using Vireact are
+                Questions or requests about privacy: <Reach topic="privacy" />. The rules for using Vireact are
                 in our <In to={legalPaths.terms}>Terms of Service</In>.
             </p>
         </TrustLegalPage>

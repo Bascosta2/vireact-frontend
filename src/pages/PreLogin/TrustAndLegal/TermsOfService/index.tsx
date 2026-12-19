@@ -1,6 +1,6 @@
 import TrustLegalPage from '../TrustLegalPage';
 import { legal, legalPaths } from '@/content/legal';
-import { A, Contents, H2, In, List, Mail, Short, Updated } from '../parts';
+import { A, Contents, H2, In, List, Reach, Short, Updated } from '../parts';
 
 const sections = [
     ['who', 'Who can use Vireact'],
@@ -59,7 +59,7 @@ function TermsOfService() {
             <H2 id="account">2. Your account</H2>
             <p>
                 Give us accurate information and keep your password safe. You are responsible for what happens under your account, so tell us
-                at <Mail to={legal.supportEmail} /> if you think someone else has used it. One person per account: do not share logins or open
+                through <Reach topic="support" /> if you think someone else has used it. One person per account: do not share logins or open
                 extra accounts to get more free use or more free trials.
             </p>
 
@@ -69,7 +69,7 @@ function TermsOfService() {
                 <li><strong>Automatic renewal.</strong> Paid plans are billed in advance and <strong>renew automatically every month</strong> at the then-current price, charged to the card you gave Stripe, until you cancel.</li>
                 <li><strong>Free trials.</strong> Where offered, a free trial needs a card. You pay $0 when it starts. <strong>When the trial ends, the plan you chose starts and your card is charged</strong>, unless you cancel before the end date we show you. One free trial per person. Trials have their own, lower limits.</li>
                 <li><strong>Cancelling.</strong> Cancel any time from Settings, under Manage billing. Cancelling stops the next renewal; you keep your paid plan until the end of the period you already paid for, and then move to the Free plan.</li>
-                <li><strong>Refunds.</strong> Payments are not refundable, except where the law requires a refund or we tell you otherwise. If something went wrong with a charge, email <Mail to={legal.supportEmail} /> and we will look at it.</li>
+                <li><strong>Refunds.</strong> Payments are not refundable, except where the law requires a refund or we tell you otherwise. If something went wrong with a charge, tell us through <Reach topic="billing" /> and we will look at it.</li>
                 <li><strong>Changing plans.</strong> You can switch plans from Settings. Upgrades and downgrades take effect as shown before you confirm.</li>
                 <li><strong>Price changes.</strong> We will email you at least 30 days before a price change affects your plan. If you do not want the new price, cancel before it starts.</li>
                 <li><strong>Limits and promo codes.</strong> Monthly limits reset each month, and unused allowances do not carry over. Promo codes have the terms shown when you use them, can be used once per account, and have no cash value.</li>
@@ -139,11 +139,11 @@ function TermsOfService() {
 
             <H2 id="copyright">9. Copyright complaints</H2>
             <p>
-                If you believe content in Vireact infringes your copyright, email <Mail to={legal.copyrightEmail} /> with: your contact details;
+                If you believe content in Vireact infringes your copyright, send a notice through <Reach topic="copyright" /> (topic “Copyright notice”) with: your contact details;
                 the work you own; where the content is in Vireact; a statement that you believe in good faith the use is not authorized; a
                 statement, under penalty of perjury, that your notice is accurate and you are the owner or allowed to act for the owner; and your
                 physical or electronic signature. We may remove the content and will close the accounts of repeat infringers. If your content
-                was removed by mistake, you can send a counter-notice to the same address.
+                was removed by mistake, you can send a counter-notice the same way.
             </p>
 
             <H2 id="ours">10. Our software and your feedback</H2>
@@ -154,7 +154,7 @@ function TermsOfService() {
 
             <H2 id="ending">11. Suspension and closing your account</H2>
             <p>
-                You can stop using Vireact at any time. To delete your account and its data, email <Mail to={legal.privacyEmail} /> from your
+                You can stop using Vireact at any time. To delete your account and its data, ask us through <Reach topic="privacy" />, using your
                 account email. We may suspend or close an account that breaks these terms, puts other people or Vireact at risk, or that the law
                 requires us to close. Where it is reasonable we will tell you first and give you a chance to fix the problem or download your
                 videos. If we stop offering Vireact altogether, we will give you at least 30 days' notice and refund any prepaid time you have
@@ -185,7 +185,7 @@ function TermsOfService() {
 
             <H2 id="law">15. Governing law and disputes</H2>
             <p>
-                If you have a problem, email <Mail to={legal.supportEmail} /> first; most issues can be solved quickly, and we will try for at least
+                If you have a problem, contact us through <Reach topic="support" /> first; most issues can be solved quickly, and we will try for at least
                 30 days before either of us goes to court. These terms are governed by {law}, without regard to its conflict-of-law rules. Any
                 dispute will be decided by {courts}, and both of us agree to their jurisdiction, except that either of us may bring a claim in a
                 small-claims court where it qualifies. If you live in the EU, the UK or another place whose consumer laws give you rights that
@@ -209,7 +209,7 @@ function TermsOfService() {
 
             <H2 id="contact">18. Contact</H2>
             <p>
-                Questions about these terms: <Mail to={legal.supportEmail} />, or the <In to="/contact">contact form</In>.
+                Questions about these terms: <Reach topic="other" />.
             </p>
         </TrustLegalPage>
     );

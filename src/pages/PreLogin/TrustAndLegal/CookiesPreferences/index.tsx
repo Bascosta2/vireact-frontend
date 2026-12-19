@@ -2,7 +2,7 @@ import { useState } from 'react';
 import TrustLegalPage from '../TrustLegalPage';
 import { legal, legalPaths } from '@/content/legal';
 import { analyticsOptedOut, privacySignalOn, setAnalyticsOptOut } from '@/lib/analytics';
-import { A, H2, In, List, Mail, Updated } from '../parts';
+import { A, H2, In, List, Reach, Updated } from '../parts';
 
 const stored: [string, string, string][] = [
     ['Sign-in', 'Keeps you logged in and remembers your account and role on this device.', 'Until you log out'],
@@ -107,7 +107,7 @@ function CookiesPreferences() {
             </List>
 
             <H2 id="contact">Questions</H2>
-            <p>Email <Mail /> or use the <In to="/contact">contact form</In>.</p>
+            <p>Ask us through <Reach topic="privacy" />.</p>
         </TrustLegalPage>
     );
 }

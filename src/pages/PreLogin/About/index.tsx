@@ -82,8 +82,13 @@ function About() {
         <section className="mt-14 text-center" aria-labelledby="about-next">
           <h2 id="about-next" className="text-2xl font-bold text-white mb-3">Try it on your next video</h2>
           <p className="text-gray-400 mb-6">
-            Questions first? <Link to="/contact" className="text-secondary hover:underline">Contact us</Link> or email{' '}
-            <a href={`mailto:${legal.supportEmail}`} className="text-secondary hover:underline">{legal.supportEmail}</a>.
+            Questions first? <Link to="/contact" className="text-secondary hover:underline">Send us a message</Link>
+            {legal.supportEmail ? (
+              <>
+                {' '}or email <a href={`mailto:${legal.supportEmail}`} className="text-secondary hover:underline">{legal.supportEmail}</a>
+              </>
+            ) : null}
+            .
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/signup" className="btn-primary px-8 py-3">Analyze a video free</Link>
