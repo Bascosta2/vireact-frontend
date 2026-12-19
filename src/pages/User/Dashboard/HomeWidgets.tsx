@@ -14,9 +14,6 @@ import { track } from '@/lib/analytics';
 import { PLATFORM_LABELS, WEEKDAYS } from '@/pages/User/Analytics/labels';
 import { workflowSpotlight, type WorkflowData } from './workflow-steps';
 
-// Library still uses this name until its list layout moves to the shared component.
-export { ScoreLabel as ScoreBadge };
-
 export function NextStepCard({ data, inProgress }: { data: WorkflowData; inProgress: Video[] }) {
   const waiting = data.overview?.needsResults ?? [];
   const spotlight = workflowSpotlight(data);

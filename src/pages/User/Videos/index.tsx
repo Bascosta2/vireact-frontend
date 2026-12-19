@@ -23,7 +23,8 @@ import { formatVideoDate, statusKind } from '@/lib/video-status';
 import { matchesVideoQuery, parseVideoQuery, QUERY_HINTS, removeQueryToken, videoState } from '@/lib/video-query';
 import { primeVideoSummaries, removeVideoSummary } from '@/lib/video-summaries';
 import { PLATFORM_LABELS } from '@/pages/User/Analytics/labels';
-import { ScoreBadge } from '@/pages/User/Dashboard/HomeWidgets';
+import { ScoreLabel } from '@/components/app/ScoreLabel';
+import { MoreActionsMenu } from '@/components/app/Menu';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
@@ -61,11 +62,11 @@ const readPrefs = (): Prefs => {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Prefs> | null;
     return {
-      view: p?.view === 'list' ? 'list' : 'grid',
+      view: p?.view === 'grid' ? 'grid' : 'list',
       columns: Array.isArray(p?.columns) ? (p.columns.filter((c) => COLUMNS.some((x) => x.id === c)) as ColumnId[]) : ['score', 'status', 'date', 'length'],
     };
   } catch {
-    return { view: 'grid', columns: ['score', 'status', 'date', 'length'] };
+    return { view: 'list', columns: ['score', 'status', 'date', 'length'] };
   }
 };
 
@@ -310,7 +311,7 @@ function Videos() {
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8 md:py-10">
+      <div className="mx-auto w-full max-w-[var(--app-width)] px-4 py-6">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="app-title">
@@ -333,7 +334,7 @@ function Videos() {
               >
                 <RefreshCw className={cn('h-4 w-4', refreshing && 'motion-safe:animate-spin')} aria-hidden="true" />
               </IconButton>
-              <div role="group" aria-label="View" className="inline-flex rounded-lg border border-line p-0.5">
+              <div role="group" aria-label="View" className="inline-flex rounded border border-line p-0.5">
                 {(
                   [
                     ['grid', LayoutGrid, 'Grid view'],
@@ -350,7 +351,7 @@ function Videos() {
                       savePrefs({ ...prefs, view: id });
                       track('library_view_changed', { view: id });
                     }}
-                    className={cn('app-focus inline-flex h-8 w-9 items-center justify-center rounded-md', prefs.view === id ? 'bg-accent-tint text-fg' : 'text-fg-muted hover:text-fg')}
+                    className={cn('app-focus inline-flex h-8 w-9 items-center justify-center rounded-md', prefs.view === id ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:text-fg')}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -364,24 +365,22 @@ function Videos() {
           <div aria-busy="true" aria-label="Loading videos">
             <div className="mb-4 flex gap-2">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-8 w-24 rounded-full" />
+                <Skeleton key={i} className="h-8 w-24 rounded" />
               ))}
             </div>
             <Skeleton className="mb-6 h-11 w-full" />
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="app-panel divide-y divide-line">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="flex gap-4 rounded-xl border border-line bg-surface p-3">
-                  <Skeleton className="h-[136px] w-[76px]" />
-                  <div className="flex-1 space-y-2 pt-1">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                  </div>
+                <div key={i} className="flex items-center gap-3 px-3 py-2">
+                  <Skeleton className="size-[30px]" />
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="ml-auto h-3 w-1/5" />
                 </div>
               ))}
             </div>
           </div>
         ) : error && videos.length === 0 ? (
-          <div role="alert" className="rounded-xl border border-danger/40 bg-surface p-6">
+          <div role="alert" className="rounded border border-danger/40 bg-surface p-6">
             <p className="text-base font-medium text-fg">We couldn't load your videos.</p>
             <p className="mt-1 text-sm text-fg-muted">{error}</p>
             <Button
@@ -409,8 +408,8 @@ function Videos() {
           />
         ) : (
           <>
-            {/* Status pills with counts, Stripe style. */}
-            <div role="tablist" aria-label="Status" className="scrollbar-hide -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div role="tablist" aria-label="Status" className="flex flex-wrap gap-1">
               {STATUS_TABS.map((t) => (
                 <button
                   key={t.id}
@@ -419,8 +418,8 @@ function Videos() {
                   aria-selected={tab === t.id}
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    'app-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm',
-                    tab === t.id ? 'border-accent/50 bg-accent-tint text-fg' : 'border-line text-fg-muted hover:text-fg'
+                    'app-focus inline-flex h-8 items-center gap-1 rounded px-2 text-sm font-semibold',
+                    tab === t.id ? 'bg-surface-raised text-fg' : 'border-line text-fg-muted hover:text-fg'
                   )}
                 >
                   {t.label}
@@ -429,8 +428,8 @@ function Videos() {
               ))}
             </div>
 
-            <div role="search" className="mb-3 flex flex-wrap items-center gap-3">
-              <div className="relative basis-full sm:min-w-[220px] sm:flex-1 sm:basis-0">
+            <div role="search" className="flex w-full min-w-0 flex-wrap items-center gap-2 xl:w-auto xl:flex-1">
+              <div className="relative basis-full sm:min-w-[176px] sm:flex-1 sm:basis-0">
                 <label htmlFor="library-search" className="sr-only">
                   Search videos
                 </label>
@@ -443,11 +442,11 @@ function Videos() {
                   onChange={(e) => setQuery(e.target.value)}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-                  className="app-focus h-11 w-full rounded-lg border border-control bg-surface pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle"
+                  className="app-input app-focus w-full pl-9"
                   autoComplete="off"
                 />
                 {searchFocused && !query && (
-                  <div className="app-glass absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border border-line p-1 shadow-xl shadow-black/50">
+                  <div className="app-glass absolute left-0 right-0 top-full z-30 mt-2 rounded border border-line p-1 ">
                     <p className="app-label px-3 pb-1 pt-2">Filters</p>
                     {QUERY_HINTS.map((h) => (
                       <button
@@ -455,7 +454,7 @@ function Videos() {
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => setQuery(`${h.token} `)}
-                        className="app-focus flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm text-fg hover:bg-white/5"
+                        className="app-focus flex w-full items-center justify-between gap-3 rounded px-3 py-2 text-left text-sm text-fg hover:bg-white/5"
                       >
                         {h.label}
                         <code className="font-mono text-xs text-fg-muted">{h.token}</code>
@@ -491,6 +490,8 @@ function Videos() {
               />
             </div>
 
+            </div>
+
             {/* What is applied, as removable chips. */}
             {hasFilters && (
               <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Filters in use">
@@ -516,7 +517,7 @@ function Videos() {
               </p>
               <div className="flex items-center gap-2">
                 {selected.size > 0 ? (
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-accent/40 bg-accent-tint px-2 py-1" role="region" aria-label="Selected videos">
+                  <div className="flex flex-wrap items-center gap-2 rounded border border-control bg-surface-raised px-2 py-1" role="region" aria-label="Selected videos">
                     <span className="tabular px-1 text-sm text-fg">{selected.size} selected</span>
                     <Button size="sm" variant="ghost" disabled={selectedReady.length === 0 || reanalyzingVideoId !== null} onClick={() => void handleReanalyze(selectedReady)}>
                       {reanalyzingVideoId ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
@@ -545,7 +546,7 @@ function Videos() {
                   <Popover
                     side="bottom-end"
                     label="Choose columns"
-                    buttonClassName="inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted hover:bg-white/5 hover:text-fg"
+                    buttonClassName="inline-flex h-9 w-9 items-center justify-center rounded text-fg-muted hover:bg-white/5 hover:text-fg"
                     panelClassName="w-48"
                     trigger={() => <Columns3 className="h-4 w-4" aria-hidden="true" />}
                   >
@@ -556,7 +557,7 @@ function Videos() {
                           <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 text-sm text-fg hover:bg-white/5">
                             <input
                               type="checkbox"
-                              className="h-4 w-4 accent-[#E86735]"
+                              className="h-4 w-4 accent-fg"
                               checked={prefs.columns.includes(c.id)}
                               onChange={(e) =>
                                 savePrefs({ ...prefs, columns: e.target.checked ? COLUMNS.map((x) => x.id).filter((id) => id === c.id || prefs.columns.includes(id)) : prefs.columns.filter((x) => x !== c.id) })
@@ -601,9 +602,9 @@ function Videos() {
                 ))}
               </ul>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-                <table className="w-full min-w-[680px] table-fixed text-left text-sm">
-                  <thead className="border-b border-line text-xs text-fg-muted">
+              <div className="app-panel">
+                <table className="w-full text-left text-sm tabular max-lg:block">
+                  <thead className="border-b border-line text-xs text-fg-muted max-lg:block max-lg:[&_tr]:flex max-lg:[&_tr]:flex-wrap max-lg:[&_tr]:items-center">
                     <tr>
                       <th scope="col" className="w-10 py-2 pl-3">
                         <input
@@ -611,11 +612,13 @@ function Videos() {
                           aria-label={allShownSelected ? 'Select none' : 'Select all shown'}
                           checked={allShownSelected}
                           onChange={() => setSelected(allShownSelected ? new Set() : new Set(shown.map((v) => v._id)))}
-                          className="h-4 w-4 accent-[#E86735]"
+                          className="h-4 w-4 accent-fg"
                         />
                       </th>
-                      <SortHeader label="Name" k="name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} className="w-[40%]" />
+                      <SortHeader label="Name" k="name" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} className="lg:w-1/3" />
                       {prefs.columns.includes('score') && <SortHeader label="Score" k="score" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />}
+                      <th scope="col" className="px-2 text-right max-lg:hidden">Checks</th>
+                      <th scope="col" className="px-2 text-right max-lg:hidden">Real views</th>
                       {prefs.columns.includes('status') && <SortHeader label="Status" k="status" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />}
                       {prefs.columns.includes('date') && <SortHeader label="Date" k="date" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />}
                       {prefs.columns.includes('length') && <SortHeader label="Length" k="length" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />}
@@ -624,20 +627,28 @@ function Videos() {
                           Platform
                         </th>
                       )}
+                      <th scope="col" className="w-11 max-lg:hidden"><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="max-lg:block">
                     {shown.map((v) => {
                       const state = videoState(v);
                       const name = videoName(v);
                       return (
-                        <tr key={v._id} className={cn('border-b border-line last:border-0 hover:bg-white/[0.02]', selected.has(v._id) && 'bg-accent-tint')}>
-                          <td className="py-2 pl-3">
-                            <input type="checkbox" aria-label={`Select ${name}`} checked={selected.has(v._id)} onChange={() => toggleSelect(v._id)} className="h-4 w-4 accent-[#E86735]" />
+                        <tr
+                          key={v._id}
+                          className={cn('app-row border-b border-line last:border-0 max-lg:grid max-lg:grid-cols-[auto_1fr_auto] max-lg:items-center max-lg:py-2', selected.has(v._id) && 'bg-surface-raised', (state === 'ready' || state === 'needs-views') && 'cursor-pointer')}
+                          onClick={(event) => {
+                            if ((event.target as HTMLElement).closest('a, button, label, input, [role="menu"], [data-action]') || renamingId === v._id) return;
+                            if (state === 'ready' || state === 'needs-views') openVideo(v._id);
+                          }}
+                        >
+                          <td data-action className="pl-3 max-lg:row-start-1">
+                            <input type="checkbox" aria-label={`Select ${name}`} checked={selected.has(v._id)} onChange={() => toggleSelect(v._id)} className="h-4 w-4 accent-fg" />
                           </td>
-                          <td className="px-3 py-2">
+                          <td className="min-w-0 px-3 py-1 max-lg:col-start-2 max-lg:row-start-1 lg:max-w-0">
                             <div className="flex min-w-0 items-center gap-3">
-                              <VideoThumb video={v} className="h-12 w-9 shrink-0 rounded-md" iconClassName="h-4 w-4" />
+                              <VideoThumb video={v} className="size-[30px] shrink-0 rounded-sm" iconClassName="h-4 w-4" />
                               {renamingId === v._id ? (
                                 <InlineRename
                                   videoId={v._id}
@@ -659,36 +670,42 @@ function Videos() {
                                       {name}
                                     </span>
                                   )}
-                                  <button
-                                    type="button"
-                                    onClick={() => setRenamingId(v._id)}
-                                    className="app-focus shrink-0 rounded px-1 text-xs text-fg-subtle opacity-0 hover:text-fg focus:opacity-100 group-hover/name:opacity-100"
-                                  >
-                                    Rename<span className="sr-only"> {name}</span>
-                                  </button>
+
                                 </span>
                               )}
                             </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted lg:hidden">
+                              {prefs.columns.includes('score') && typeof v.viralityScore === 'number' && (state === 'ready' || state === 'needs-views') && <ScoreLabel score={v.viralityScore} />}
+                              <span>{v.selectedFeatures?.length ?? 0} checks</span>
+                              {v.actualViews != null && <span>{v.actualViews.toLocaleString()} views</span>}
+                              {prefs.columns.includes('date') && <span>{formatVideoDate(v.createdAt)}</span>}
+                              {prefs.columns.includes('length') && <span>{formatDuration(v.duration)}</span>}
+                              {prefs.columns.includes('platform') && v.creatorPlatform && <span>{PLATFORM_LABELS[v.creatorPlatform] ?? v.creatorPlatform}</span>}
+                              {prefs.columns.includes('status') && <RowStatus video={v} />}
+                            </div>
+                            {state === 'failed' && <p className="break-words text-xs text-danger">{v.errorSummary || 'Analysis failed. Use the menu to retry.'}</p>}
                           </td>
                           {prefs.columns.includes('score') && (
-                            <td className="whitespace-nowrap px-3 py-2">{typeof v.viralityScore === 'number' && state !== 'analyzing' && state !== 'failed' ? <ScoreBadge score={v.viralityScore} /> : <span className="text-fg-subtle">–</span>}</td>
+                            <td className="whitespace-nowrap px-3 py-1 text-right max-lg:hidden">{typeof v.viralityScore === 'number' && state !== 'analyzing' && state !== 'failed' ? <ScoreLabel score={v.viralityScore} /> : <span className="text-fg-subtle">–</span>}</td>
                           )}
-                          {prefs.columns.includes('status') && (
-                            <td className="whitespace-nowrap px-3 py-2">
-                              {state === 'needs-views' ? (
-                                <Link to={`/analytics?tab=videos&log=${v._id}`} className="app-focus inline-flex items-center rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning hover:bg-warning/20">
-                                  Needs views
-                                </Link>
-                              ) : (
-                                <StatusPill kind={statusKind(v.analysisStatus, v.uploadStatus)} />
-                              )}
-                            </td>
-                          )}
-                          {prefs.columns.includes('date') && <td className="tabular whitespace-nowrap px-3 py-2 text-fg-muted">{formatVideoDate(v.createdAt)}</td>}
-                          {prefs.columns.includes('length') && <td className="tabular whitespace-nowrap px-3 py-2 text-fg-muted">{formatDuration(v.duration) || '–'}</td>}
+                          <td className="px-2 text-right max-lg:hidden" title={v.selectedFeatures?.map(featureLabel).join(', ')}>{v.selectedFeatures?.length ?? 0}</td>
+                          <td className="px-2 text-right max-lg:hidden">{v.actualViews?.toLocaleString() ?? '–'}</td>
+                          {prefs.columns.includes('status') && <td className="px-3 max-lg:hidden"><RowStatus video={v} /></td>}
+                          {prefs.columns.includes('date') && <td className="tabular whitespace-nowrap px-3 py-1 text-right max-lg:hidden text-fg-muted">{formatVideoDate(v.createdAt)}</td>}
+                          {prefs.columns.includes('length') && <td className="tabular whitespace-nowrap px-3 py-1 text-right max-lg:hidden text-fg-muted">{formatDuration(v.duration) || '–'}</td>}
                           {prefs.columns.includes('platform') && (
-                            <td className="whitespace-nowrap px-3 py-2 text-fg-muted">{v.creatorPlatform ? (PLATFORM_LABELS[v.creatorPlatform] ?? v.creatorPlatform) : '–'}</td>
+                            <td className="whitespace-nowrap px-3 py-1 text-right max-lg:hidden text-fg-muted">{v.creatorPlatform ? (PLATFORM_LABELS[v.creatorPlatform] ?? v.creatorPlatform) : '–'}</td>
                           )}
+                          <td data-action className="w-11 max-lg:col-start-3 max-lg:row-start-1">
+                            <MoreActionsMenu
+                              label={`More actions for ${name}`}
+                              items={[
+                                { id: 'rename', label: 'Rename', onSelect: () => setRenamingId(v._id) },
+                                { id: 'reanalyze', label: 'Re-analyze', disabled: reanalyzingVideoId != null, onSelect: () => void handleReanalyze([v._id]) },
+                                { id: 'delete', label: 'Delete', danger: true, onSelect: () => handleDelete([v._id]) },
+                              ]}
+                            />
+                          </td>
                         </tr>
                       );
                     })}
@@ -711,11 +728,22 @@ function Videos() {
   );
 }
 
+function RowStatus({ video }: { video: Video }) {
+  const state = videoState(video);
+  if (state === 'ready') return null;
+  if (state === 'needs-views') return (
+    <Link to={`/analytics?tab=videos&log=${video._id}`} className="app-badge app-focus bg-warning/10 text-warning hover:underline">
+      Needs views
+    </Link>
+  );
+  return <StatusPill kind={statusKind(video.analysisStatus, video.uploadStatus)} />;
+}
+
 function Chip({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-tint py-1 pl-3 pr-1 text-xs font-medium text-fg">
+    <span className="inline-flex items-center gap-1 rounded border border-control bg-surface-raised py-1 pl-3 pr-1 text-xs font-medium text-fg">
       {children}
-      <button type="button" onClick={onRemove} aria-label="Remove filter" className="app-focus inline-flex h-5 w-5 items-center justify-center rounded-full hover:bg-white/10">
+      <button type="button" onClick={onRemove} aria-label="Remove filter" className="app-focus inline-flex h-5 w-5 items-center justify-center rounded hover:bg-white/10">
         <X className="h-3 w-3" aria-hidden="true" />
       </button>
     </span>
@@ -725,7 +753,7 @@ function Chip({ children, onRemove }: { children: React.ReactNode; onRemove: () 
 function SortHeader({ label, k, sortKey, sortDir, onSort, className }: { label: string; k: SortKey; sortKey: SortKey; sortDir: SortDir; onSort: (k: SortKey) => void; className?: string }) {
   const active = sortKey === k;
   return (
-    <th scope="col" className={cn('px-3 py-2 font-medium', className)} aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+    <th scope="col" className={cn('px-2 py-2 font-medium', k !== 'name' && k !== 'status' && 'text-right', className)} aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
       <button type="button" onClick={() => onSort(k)} className={cn('app-focus inline-flex items-center gap-1 rounded hover:text-fg', active && 'text-fg')}>
         {label}
         {active && (sortDir === 'asc' ? <ArrowUp className="h-3 w-3" aria-hidden="true" /> : <ArrowDown className="h-3 w-3" aria-hidden="true" />)}
