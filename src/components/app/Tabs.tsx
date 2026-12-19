@@ -9,12 +9,14 @@ export function Tabs<T extends string>({
   value,
   onChange,
   label,
+  side = false,
   children,
 }: {
   tabs: TabDef<T>[];
   value: T;
   onChange: (id: T) => void;
   label: string;
+  side?: boolean;
   children: ReactNode;
 }) {
   const base = useId();
@@ -23,8 +25,8 @@ export function Tabs<T extends string>({
   const onKeyDown = (e: KeyboardEvent, index: number) => {
     const last = tabs.length - 1;
     const next =
-      e.key === 'ArrowRight' ? (index === last ? 0 : index + 1)
-      : e.key === 'ArrowLeft' ? (index === 0 ? last : index - 1)
+      e.key === 'ArrowRight' || (side && e.key === 'ArrowDown') ? (index === last ? 0 : index + 1)
+      : e.key === 'ArrowLeft' || (side && e.key === 'ArrowUp') ? (index === 0 ? last : index - 1)
       : e.key === 'Home' ? 0
       : e.key === 'End' ? last
       : null;
@@ -35,11 +37,12 @@ export function Tabs<T extends string>({
   };
 
   return (
-    <div>
+    <div className={side ? 'grid min-w-0 items-start gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8' : undefined}>
       <div
         role="tablist"
         aria-label={label}
-        className="flex flex-wrap gap-1"
+        aria-orientation={side ? 'vertical' : 'horizontal'}
+        className={cn('flex flex-wrap gap-1', side && 'md:flex-col')}
       >
         {tabs.map((t, i) => (
           <button
@@ -57,6 +60,7 @@ export function Tabs<T extends string>({
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               'app-focus h-8 whitespace-nowrap rounded px-3 text-sm font-semibold transition-colors duration-150',
+              side && 'text-left',
               value === t.id
                 ? 'bg-surface-raised text-fg'
                 : 'text-fg-muted hover:bg-white/[0.04] hover:text-fg'
@@ -66,7 +70,7 @@ export function Tabs<T extends string>({
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${value}`} tabIndex={0} className="pt-6 outline-none">
+      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${value}`} tabIndex={0} className={cn('min-w-0 outline-none', !side && 'pt-6')}>
         {children}
       </div>
     </div>

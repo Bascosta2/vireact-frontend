@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface NotificationToggleProps {
@@ -21,13 +20,7 @@ export const NotificationToggle = ({ title, description, enabled, onToggle, icon
   return (
     <div className="flex items-center gap-4 border-b border-line py-4 last:border-b-0">
       {icon && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200",
-            enabled ? "border-accent/40 bg-accent-tint text-accent" : "border-line bg-white/[0.03] text-fg-subtle"
-          )}
-        >
+        <span aria-hidden="true" className="shrink-0 text-fg-muted">
           {icon}
         </span>
       )}
@@ -47,18 +40,12 @@ export const NotificationToggle = ({ title, description, enabled, onToggle, icon
         aria-checked={enabled}
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className={cn(
-          "app-focus relative h-7 w-12 shrink-0 rounded-full border transition-[background-color,border-color,box-shadow] duration-200",
-          enabled
-            ? "border-accent/60 bg-accent/80 shadow-[0_0_16px_rgba(232,103,53,0.35)]"
-            : "border-control/40 bg-white/[0.06]"
-        )}
+        className="app-focus grid size-11 shrink-0 place-items-center rounded"
       >
-        <motion.span
-          className="absolute left-[3px] top-[3px] h-5 w-5 rounded-full bg-white shadow-md"
-          animate={{ x: enabled ? 20 : 0 }}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        />
+        <span className={cn("flex h-5 w-9 items-center rounded-full border px-0.5 transition-colors duration-150",
+          enabled ? "justify-end border-fg bg-fg" : "border-fg-muted bg-surface-raised")}>
+          <span className={cn("size-3.5 rounded-full", enabled ? "bg-canvas" : "bg-fg-muted")} />
+        </span>
       </button>
     </div>
   );
