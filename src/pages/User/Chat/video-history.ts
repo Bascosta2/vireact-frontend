@@ -1,6 +1,6 @@
 import type { Video } from '@/api/video';
 import { formatCompact } from '@/components/charts/chart-theme';
-import { formatDuration, formatFileSize } from '@/lib/video-file';
+import { formatAppDate, formatDuration, formatFileSize } from '@/lib/video-file';
 import { PLATFORM_LABELS } from '@/pages/User/Analytics/labels';
 
 export type HistoryVideo = Video & { actualViewsReportedAt?: string | null };
@@ -17,7 +17,7 @@ export interface HistoryStep {
 export const when = (iso?: string | null) => {
   if (!iso) return null;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return Number.isNaN(d.getTime()) ? null : `${formatAppDate(d)} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
 };
 
 /** The story of one video, oldest first: uploaded, analyzed, scripts, posted, real views. */

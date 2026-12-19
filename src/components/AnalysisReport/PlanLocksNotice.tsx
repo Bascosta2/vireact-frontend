@@ -30,10 +30,10 @@ export function PlanLocksNotice() {
     <section
       aria-label={`Locked on the ${planName} plan`}
       data-testid="plan-locks-notice"
-      className="mb-6 rounded-xl border border-warning/30 bg-warning/[0.06] p-4"
+      className="border-t border-line pt-3"
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning" aria-hidden="true">
+        <span className="mt-0.5 text-fg-muted" aria-hidden="true">
           <Lock className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ export function PlanLocksNotice() {
             {locks.map((l) => (
               <li key={l.feature} className="text-sm text-fg-muted">
                 <span className="font-medium text-fg">{l.feature}</span>: {l.detail}.{' '}
-                <span className="whitespace-nowrap rounded-full border border-warning/30 px-2 py-0.5 text-[11px] font-semibold text-warning">
+                <span className="app-badge bg-surface-raised">
                   Locked · {l.on}
                 </span>
               </li>
@@ -53,11 +53,11 @@ export function PlanLocksNotice() {
           {usage.length > 0 && <p className="tabular mt-3 text-sm text-fg-muted">{usage.join(' · ')}.</p>}
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {trialEligible ? (
-              <ButtonLink to={TRIAL_PATH} size="sm">
+              <ButtonLink to={TRIAL_PATH} variant="secondary">
                 Unlock with a {trialDays}-day free trial
               </ButtonLink>
             ) : (
-              <ButtonLink to="/subscription-plans" size="sm">
+              <ButtonLink to="/subscription-plans" variant="secondary">
                 {plan === 'premium' ? 'Switch to Pro' : 'See plans'}
               </ButtonLink>
             )}

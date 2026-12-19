@@ -28,12 +28,11 @@ export function VideoHistory({ video, onRenamed }: { video: HistoryVideo; onRena
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_minmax(0,16rem)]">
-      <ol className="app-panel relative p-5" aria-label="What happened to this video">
-        {steps.map((s, i) => (
-          <li key={s.id} className="relative flex gap-3 pb-5 last:pb-0">
-            {i < steps.length - 1 && <span aria-hidden="true" className={cn('absolute left-[9px] top-6 h-[calc(100%-16px)] w-px', s.done ? 'bg-accent/40' : 'bg-line')} />}
-            {s.done ? <CheckCircle2 className="relative mt-0.5 h-[19px] w-[19px] shrink-0 text-accent" aria-hidden="true" /> : <Circle className="relative mt-0.5 h-[19px] w-[19px] shrink-0 text-fg-subtle" aria-hidden="true" />}
+    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+      <ol className="min-w-0" aria-label="What happened to this video">
+        {steps.map(s => (
+          <li key={s.id} className="app-row flex gap-3 py-2">
+            {s.done ? <CheckCircle2 className="mt-0.5 text-fg-muted" aria-hidden /> : <Circle className="mt-0.5 text-fg-subtle" aria-hidden />}
             <div className="min-w-0 flex-1">
               <p className={cn('text-sm font-medium', s.done ? 'text-fg' : 'text-fg-muted')}>
                 {s.label}
@@ -41,7 +40,7 @@ export function VideoHistory({ video, onRenamed }: { video: HistoryVideo; onRena
               </p>
               {(s.detail || when(s.at)) && <p className="tabular mt-0.5 text-xs text-fg-muted">{[when(s.at), s.detail].filter(Boolean).join(' · ')}</p>}
               {s.action && (
-                <Link to={s.action.to} className="app-focus mt-1 inline-block rounded text-xs font-medium text-accent hover:underline">
+                <Link to={s.action.to} className="mt-1 inline-block text-xs font-medium underline underline-offset-2">
                   {s.action.label}
                 </Link>
               )}
@@ -50,7 +49,7 @@ export function VideoHistory({ video, onRenamed }: { video: HistoryVideo; onRena
         ))}
       </ol>
 
-      <dl className="app-panel space-y-3 p-5 text-sm">
+      <dl className="min-w-0 space-y-3 py-2 text-sm">
         <div>
           <dt className="app-label">Name</dt>
           <dd className="mt-1">

@@ -23,18 +23,25 @@ interface SeekableVideoPlayerProps {
 const SeekableVideoPlayer = forwardRef<SeekableVideoPlayerHandle, SeekableVideoPlayerProps>(
   ({ streamUrl, poster, className }, ref) => {
     const videoRef = useRef<HTMLVideoElement>(null);
+    const pendingTime = useRef<number | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
 
-    useImperativeHandle(ref, () => ({
-      seekTo: (seconds: number) => {
-        const element = videoRef.current;
-        if (!element) return;
-        element.currentTime = Math.max(0, seconds);
-        void element.play().catch(() => {
-          /* autoplay can be blocked; the seek still landed */
-        });
-      },
-    }));
+    function seekTo(seconds: number) {
+      const element = videoRef.current;
+      if (!element) return;
+      // A timestamp from Coach or Scripts can mount the player before HLS has attached.
+      if (element.readyState < 1) {
+        pendingTime.current = seconds;
+        return;
+      }
+      pendingTime.current = null;
+      element.currentTime = Math.max(0, seconds);
+      void element.play().catch(() => {
+        /* autoplay can be blocked; the seek still landed */
+      });
+    }
+
+    useImperativeHandle(ref, () => ({ seekTo }));
 
     useEffect(() => {
       const element = videoRef.current;
@@ -86,9 +93,12 @@ const SeekableVideoPlayer = forwardRef<SeekableVideoPlayerHandle, SeekableVideoP
           controls
           playsInline
           preload="metadata"
-          className="w-full rounded-xl border border-white/[0.08] bg-black max-h-[420px]"
+          onLoadedMetadata={() => {
+            if (pendingTime.current != null) seekTo(pendingTime.current);
+          }}
+          className="block max-h-[min(44dvh,28rem)] w-full rounded bg-black object-contain"
         />
-        {loadError ? <p className="text-xs text-zinc-500 mt-2">{loadError}</p> : null}
+        {loadError ? <p role="alert" className="mt-2 text-sm text-fg-muted">{loadError}</p> : null}
       </div>
     );
   }

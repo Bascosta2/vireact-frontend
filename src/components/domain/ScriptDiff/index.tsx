@@ -19,16 +19,16 @@ function ScriptDiff({ before, after, beforeLabel = 'Currently', afterLabel = 'Sa
   if (!after) return null;
 
   return (
-    <div className="mt-3 rounded-lg border border-white/[0.08] overflow-hidden">
+    <div className="mt-2 space-y-2">
       {before ? (
-        <div className="px-3 py-2 bg-red-500/[0.07] border-b border-white/[0.06]">
-          <p className="text-[10px] uppercase tracking-wide text-red-300/70 mb-0.5">{beforeLabel}</p>
-          <p className="text-sm text-zinc-400 line-through decoration-red-400/60">{before}</p>
+        <div>
+          <p className="app-label">{beforeLabel}</p>
+          <p className="text-fg-muted"><del>{before}</del></p>
         </div>
       ) : null}
-      <div className="px-3 py-2 bg-emerald-500/[0.07]">
-        <p className="text-[10px] uppercase tracking-wide text-emerald-300/70 mb-0.5">{afterLabel}</p>
-        <p className="text-sm text-white font-medium">{after}</p>
+      <div>
+        <p className="app-label">{afterLabel}</p>
+        <p className="app-reading">{after}</p>
       </div>
     </div>
   );
