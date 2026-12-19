@@ -15,7 +15,7 @@
     "@reduxjs/toolkit": "^2.8.2",
     "@remotion/google-fonts": "4.0.539",
     "@remotion/player": "4.0.539",
-    "@sentry/react": "11.8.0",
+    "@sentry/react": "11.28.0",
     "@stripe/react-stripe-js": "^3.9.1",
     "@stripe/stripe-js": "^7.8.0",
     "@tailwindcss/vite": "^4.1.12",
