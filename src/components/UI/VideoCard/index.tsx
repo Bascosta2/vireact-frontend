@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { ClipboardPen, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { ANALYSIS_STATUS } from '@/constants';
 import { getVideoStatus, type Video } from '@/api/video';
-import { Button } from '@/components/app/Button';
 import { MoreActionsMenu } from '@/components/app/Menu';
-import { ScoreRing } from '@/components/app/ScoreRing';
+import { ScoreLabel } from '@/components/app/ScoreLabel';
 import { StatusPill } from '@/components/app/StatusPill';
 import { formatVideoDate, isInProgress, statusKind } from '@/lib/video-status';
 import { Tooltip } from '@/components/app/Tooltip';
@@ -71,11 +70,14 @@ export default function VideoCard({ video, onDelete, onReanalyze, onChatClick, d
 
   return (
     <article
+      onClick={(event) => {
+        if (kind === 'complete' && !renaming && !(event.target as HTMLElement).closest('button, a, input, label, [role="menu"], [role="tooltip"]')) onChatClick(video._id);
+      }}
       aria-labelledby={`video-title-${video._id}`}
-      className={cn('app-glass group/card relative flex h-full gap-4 rounded-xl p-3', selected && 'ring-2 ring-accent/60')}
+      className={cn('app-glass group/card relative flex h-full gap-4 rounded p-3', selected && 'ring-2 ring-fg', kind === 'complete' && 'cursor-pointer')}
     >
       <div className="relative shrink-0">
-        <VideoThumb video={video} className="h-[136px] w-[76px] rounded-lg" />
+        <VideoThumb video={video} className="h-[136px] w-[76px] rounded" />
         {onToggleSelect && (
           <label
             className={cn(
@@ -83,14 +85,14 @@ export default function VideoCard({ video, onDelete, onReanalyze, onChatClick, d
               selected ? 'opacity-100' : 'opacity-0 [@media(hover:none)]:opacity-100'
             )}
           >
-            <input type="checkbox" checked={selected} onChange={() => onToggleSelect(video._id)} className="h-4 w-4 accent-[#E86735]" />
+            <input type="checkbox" checked={selected} onChange={() => onToggleSelect(video._id)} className="h-4 w-4 accent-fg" />
             <span className="sr-only">Select {title}</span>
           </label>
         )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <StatusPill kind={kind} className="self-start" />
+        {kind !== 'complete' && <StatusPill kind={kind} className="self-start" />}
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             {renaming ? (
@@ -105,7 +107,7 @@ export default function VideoCard({ video, onDelete, onReanalyze, onChatClick, d
             ) : (
               <h2 id={`video-title-${video._id}`} className="line-clamp-2 text-base font-medium leading-snug text-fg [overflow-wrap:anywhere]" title={video.filename && video.filename !== title ? `${title}
 File: ${video.filename}` : title}>
-                {title}
+                {kind === 'complete' ? <Link to={`/videos/${video._id}`} className="app-focus hover:underline">{title}</Link> : title}
               </h2>
             )}
             <p className="tabular mt-1 text-sm text-fg-muted">
@@ -124,7 +126,7 @@ File: ${video.filename}` : title}>
           </div>
           {hasScore && (
             <span className="flex shrink-0 items-start">
-              <ScoreRing score={video.viralityScore as number} size={48} />
+              <ScoreLabel score={video.viralityScore as number} />
               <InfoTip term="viralityScore" label="the virality score" className="-ml-1" />
             </span>
           )}
@@ -133,9 +135,9 @@ File: ${video.filename}` : title}>
         {needsResults && (
           <Link
             to={`/analytics?tab=videos&log=${video._id}`}
-            className="app-focus inline-flex items-center gap-1.5 self-start rounded-full border border-accent/30 bg-accent-tint px-2.5 py-1 text-xs font-medium text-fg hover:border-accent/60"
+            className="app-focus app-badge self-start bg-warning/10 text-warning hover:underline"
           >
-            <ClipboardPen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <ClipboardPen className="h-3.5 w-3.5 text-fg-muted" aria-hidden="true" />
             Log real views
             <span className="sr-only"> for {title}</span>
           </Link>
@@ -146,17 +148,8 @@ File: ${video.filename}` : title}>
         )}
         {isInProgress(kind) && <p className="text-sm text-fg-muted">Usually 2 to 5 minutes.</p>}
 
-        <div className="mt-auto flex items-center justify-between gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            aria-disabled={kind !== 'complete' || undefined}
-            onClick={() => onChatClick(video._id)}
-            className="h-11 px-4"
-          >
-            Open
-            <span className="sr-only"> {title}</span>
-          </Button>
+        <div className="mt-auto flex items-center justify-end gap-2">
+          {video.actualViews != null && <span className="tabular mr-auto text-xs text-fg-muted">{video.actualViews.toLocaleString()} views</span>}
           <MoreActionsMenu
             label={`More actions for ${title}`}
             items={[
