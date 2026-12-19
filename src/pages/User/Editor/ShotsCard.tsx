@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Clapperboard, Loader2, Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Clapperboard, Loader2, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/app/Button';
 import { cn } from '@/lib/utils';
 import { track } from '@/lib/analytics';
@@ -27,10 +27,10 @@ const STATUS_LABEL: Record<ShotStatus, string> = {
 };
 
 const STATUS_TONE: Partial<Record<ShotStatus, string>> = {
-  approved: 'text-accent',
+  approved: 'text-fg',
   ready: 'text-success',
   failed: 'text-danger',
-  video_pending: 'text-accent',
+  video_pending: 'text-fg',
 };
 
 export const shotsBusy = (project: EditProjectDetail | null) =>
@@ -42,7 +42,7 @@ function Picture({ shot }: { shot: ShotItem }) {
   const latest = shot.stills.at(-1)?.url ?? null;
   const picture = shot.stillUrl ?? latest;
   return (
-    <div className="relative aspect-[9/16] w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-canvas">
+    <div className="relative aspect-[9/16] w-20 shrink-0 overflow-hidden rounded bg-canvas sm:w-24">
       {shot.videoUrl ? (
         <video src={shot.videoUrl} muted loop autoPlay playsInline className="h-full w-full object-cover" aria-label="Made shot" />
       ) : picture ? (
@@ -53,8 +53,8 @@ function Picture({ shot }: { shot: ShotItem }) {
         </div>
       )}
       {(shot.status === 'still_pending' || shot.status === 'video_pending') && picture && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-          <Loader2 className="h-5 w-5 text-white motion-safe:animate-spin" aria-hidden="true" />
+        <div className="absolute inset-0 flex items-center justify-center bg-canvas/50">
+          <Loader2 className="text-fg motion-safe:animate-spin" aria-hidden="true" />
         </div>
       )}
     </div>
@@ -85,7 +85,7 @@ function ShotRow({ projectId, shot, onChanged, onError }: { projectId: string; s
   const hasPicture = shot.stills.length > 0;
 
   return (
-    <li className="flex gap-3 rounded-xl border border-line bg-surface-2 p-3">
+    <li className="flex items-start gap-3 py-3">
       <Picture shot={shot} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
@@ -98,13 +98,13 @@ function ShotRow({ projectId, shot, onChanged, onError }: { projectId: string; s
         {shot.error && <p className="mt-1 text-xs text-warning">{shot.error}</p>}
 
         {shot.stills.length > 1 && !locked && (
-          <div className="mt-2 flex gap-1.5" role="group" aria-label="Pick a picture">
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Pick a picture">
             {shot.stills.map((s) => (
               <button
                 key={s.index}
                 type="button"
                 onClick={() => void run('approve', () => approveShot(projectId, shot.id, s.index))}
-                className={cn('app-focus h-12 w-7 overflow-hidden rounded border', shot.approvedStill === s.index ? 'border-accent ring-1 ring-accent' : 'border-line opacity-80 hover:opacity-100')}
+                className={cn('app-focus aspect-[9/16] w-8 overflow-hidden rounded', shot.approvedStill === s.index && 'outline-2 outline-white')}
                 aria-label={`Use picture ${s.index + 1}`}
                 aria-pressed={shot.approvedStill === s.index}
               >
@@ -122,15 +122,15 @@ function ShotRow({ projectId, shot, onChanged, onError }: { projectId: string; s
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 300))}
               rows={2}
-              className="app-focus w-full rounded-lg border border-control bg-surface px-2 py-1.5 text-sm text-fg"
+              className="app-input w-full"
               placeholder="An old laptop on a small wooden desk at night"
             />
-            <div className="flex gap-2">
-              <Button size="sm" disabled={busy != null || note.trim().length < 3} onClick={() => void run('describe', () => redoShotStill(projectId, shot.id, note.trim())).then(() => setDescribing(false))}>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" disabled={busy != null || note.trim().length < 3} onClick={() => void run('describe', () => redoShotStill(projectId, shot.id, note.trim())).then(() => setDescribing(false))}>
                 {busy === 'describe' && <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />}
                 Make this picture
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setDescribing(false)}>
+              <Button variant="ghost" onClick={() => setDescribing(false)}>
                 Cancel
               </Button>
             </div>
@@ -138,25 +138,25 @@ function ShotRow({ projectId, shot, onChanged, onError }: { projectId: string; s
         ) : (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {shot.status === 'still_ready' && (
-              <Button size="sm" disabled={busy != null} onClick={() => void run('approve', () => approveShot(projectId, shot.id))}>
+              <Button variant="secondary" disabled={busy != null} onClick={() => void run('approve', () => approveShot(projectId, shot.id))}>
                 {busy === 'approve' ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> : <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                 Approve
               </Button>
             )}
             {canPicture && (shot.redosLeft > 0 || !hasPicture) && (
-              <Button size="sm" variant="secondary" disabled={busy != null} onClick={() => void run('redo', () => redoShotStill(projectId, shot.id))} title={hasPicture ? `${shot.redosLeft} new pictures left for this shot` : undefined}>
+              <Button variant="secondary" disabled={busy != null} onClick={() => void run('redo', () => redoShotStill(projectId, shot.id))} title={hasPicture ? `${shot.redosLeft} new pictures left for this shot` : undefined}>
                 {busy === 'redo' ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
                 {hasPicture ? 'New picture' : shot.status === 'failed' ? 'Try again' : 'Make picture'}
               </Button>
             )}
             {canPicture && shot.redosLeft > 0 && (
-              <Button size="sm" variant="ghost" disabled={busy != null} onClick={() => setDescribing(true)}>
+              <Button variant="ghost" disabled={busy != null} onClick={() => setDescribing(true)}>
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 Describe
               </Button>
             )}
             {shot.status !== 'video_pending' && (
-              <Button size="sm" variant="ghost" disabled={busy != null} onClick={() => void run('remove', () => removeShot(projectId, shot.id))}>
+              <Button variant="ghost" disabled={busy != null} onClick={() => void run('remove', () => removeShot(projectId, shot.id))}>
                 {busy === 'remove' ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
                 Remove
               </Button>
@@ -194,12 +194,11 @@ export default function ShotsCard({ project, edits, onEdit, onChanged }: { proje
   };
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-4" aria-labelledby="shots-title">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id="shots-title" className="flex items-center gap-1.5 text-base font-semibold text-fg">
-          <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+    <section className="app-panel p-4" aria-labelledby="shots-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="shots-title" className="flex items-center gap-1.5">
           AI shots
-          <span className="rounded-full border border-line px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-fg-subtle">Beta</span>
+          <span className="app-badge bg-surface-raised text-fg-muted">Beta</span>
         </h2>
         <span className="tabular text-xs text-fg-muted">
           {view.balance.available} {view.balance.available === 1 ? 'shot' : 'shots'} left
@@ -219,7 +218,7 @@ export default function ShotsCard({ project, edits, onEdit, onChanged }: { proje
       ) : null}
 
       {view.items.length > 0 && (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-3 divide-y divide-line border-y border-line">
           {view.items.map((s) => (
             <ShotRow key={s.id} projectId={project.id} shot={s} onChanged={onChanged} onError={setError} />
           ))}
@@ -235,7 +234,7 @@ export default function ShotsCard({ project, edits, onEdit, onChanged }: { proje
                 ? `${made} made. Pictures show in the preview; only made shots are in the export.`
                 : 'Approve the pictures you like, then make them.'}
           </p>
-          <Button size="sm" disabled={busy != null || approved.length === 0 || !canAfford} onClick={() => void act('make', () => makeShots(project.id))}>
+          <Button variant="secondary" disabled={busy != null || approved.length === 0 || !canAfford} onClick={() => void act('make', () => makeShots(project.id))}>
             {busy === 'make' ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> : <Clapperboard className="h-3.5 w-3.5" aria-hidden="true" />}
             {approved.length > 1 ? `Make ${approved.length} shots` : 'Make shot'}
           </Button>
@@ -246,7 +245,7 @@ export default function ShotsCard({ project, edits, onEdit, onChanged }: { proje
       <div className="mt-3 border-t border-line pt-2">
         {(view.items.length > 0 || made > 0) && <Toggle checked={!edits.shotsOff} onChange={(v) => onEdit({ shotsOff: !v })} label="Show AI shots in this edit" />}
         {!planning && !view.items.some((s) => s.status === 'video_pending' || s.status === 'ready') && (
-          <Button size="sm" variant="ghost" className="mt-1" disabled={busy != null} onClick={() => void act('plan', () => planShots(project.id))}>
+          <Button variant="ghost" className="mt-1" disabled={busy != null} onClick={() => void act('plan', () => planShots(project.id))}>
             {busy === 'plan' ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
             Find new moments
           </Button>

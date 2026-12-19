@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, BookOpen, Brush, Check, ChevronLeft, ChevronRight, Clock, Film, Gamepad2, GraduationCap, LayoutGrid, Music, Newspaper, Palette, Search, ShoppingBag, Smile, Sparkles, User, Wand2 } from 'lucide-react';
+import { BarChart3, BookOpen, Box, Brush, Check, ChevronLeft, ChevronRight, Clock, Film, Gamepad2, GraduationCap, Music, Newspaper, Palette, Search, ShoppingBag, Smile, User } from 'lucide-react';
 import UserPage from '@/components/Layout/UserPage';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Dropzone } from '@/components/app/Dropzone';
@@ -14,10 +14,10 @@ import {
 } from '@/api/editor';
 import type { StyleCategory } from '@/remotion/styles/covers';
 import { FootageDisclaimer } from '../Editor/Disclaimer';
-import { ACCEPT, TYPES, LockedCard, ProjectCard, UsagePill } from '../Editor/shared';
+import { ACCEPT, TYPES, EditAllowance, LockedCard, ProjectList, UploadProgress } from '../Editor/shared';
 import { isFreePlan, resetDate } from '../Editor/usage';
 import { SKILLS, skillById, type EditingSkill } from './catalog';
-import { ShowcasePlayer, ShowcaseThumbnail } from './ShowcasePlayer';
+import { ShowcasePlayer, StyleTile } from './ShowcasePlayer';
 import { StoryForm } from './StoryForm';
 
 /**
@@ -41,7 +41,7 @@ const SECTIONS: { id: StyleCategory; title: string; blurb: string; icon: typeof 
   { id: 'product', title: 'Product and ads', blurb: 'Launch films, packshots, teardowns, app demos and screencasts.', icon: ShoppingBag },
   { id: 'news', title: 'News and documentary', blurb: 'On-air packages, investigations, briefings, archives and countdowns.', icon: Newspaper },
   { id: 'retro', title: 'Retro, film and TV', blurb: 'Newsreels, silent film, camcorder tape, terminals, thermal and X-ray cameras.', icon: Film },
-  { id: 'motion', title: '3D, neon and motion', blurb: 'Synthwave, neon, holograms, galaxies, glitch, chrome and point clouds.', icon: Sparkles },
+  { id: 'motion', title: '3D, neon and motion', blurb: 'Synthwave, neon, holograms, galaxies, glitch, chrome and point clouds.', icon: Box },
   { id: 'cartoon', title: 'Cartoon and characters', blurb: 'Clay, doodles, toons, anime, manga, game shows and a mascot that reacts to you.', icon: Smile },
   { id: 'gaming', title: 'Gaming', blurb: 'Pixel effects, microgames and game-world looks for gameplay and streams.', icon: Gamepad2 },
   { id: 'art', title: 'Art and print', blurb: 'Real media drawn in code: woodcut, risograph, pop art, stained glass, paper-cuts and more.', icon: Brush },
@@ -67,13 +67,10 @@ const chipLabel = (title: string) => title.replace(/^For /, '').replace(/^./, (m
 
 type CategoryFilter = StyleCategory | 'all';
 
-/**
- * Category rail: the native (white on Windows) scrollbar is hidden; glass arrows, fading edges and a
- * glowing progress track show where you are and scroll the chips left and right instead.
- */
+/** Keep the scroll controls outside the rail so no category is obscured. */
 function CategoryRail({ filter, onFilter }: { filter: CategoryFilter; onFilter: (id: CategoryFilter) => void }) {
   const railRef = useRef<HTMLDivElement | null>(null);
-  const [rail, setRail] = useState({ left: false, right: false, progress: 0, thumb: 100 });
+  const [rail, setRail] = useState({ left: false, right: false });
 
   const updateRail = useCallback(() => {
     const el = railRef.current;
@@ -82,8 +79,6 @@ function CategoryRail({ filter, onFilter }: { filter: CategoryFilter; onFilter: 
     setRail({
       left: el.scrollLeft > 4,
       right: el.scrollLeft < max - 4,
-      progress: max > 0 ? el.scrollLeft / max : 0,
-      thumb: el.scrollWidth > 0 ? Math.min(100, (el.clientWidth / el.scrollWidth) * 100) : 100,
     });
   }, []);
 
@@ -106,72 +101,57 @@ function CategoryRail({ filter, onFilter }: { filter: CategoryFilter; onFilter: 
       aria-label={dir < 0 ? 'Scroll categories left' : 'Scroll categories right'}
       disabled={!enabled}
       onClick={() => scrollRail(dir)}
-      className={cn(
-        'app-focus app-glass absolute top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-accent transition duration-200',
-        dir < 0 ? 'left-0' : 'right-0',
-        enabled ? 'hover:scale-105 hover:border-accent/60 hover:text-fg hover:shadow-[0_0_18px_rgba(232,103,53,0.35)] active:scale-95' : 'cursor-default opacity-25',
-      )}
+      className="app-focus app-quiet grid size-8 shrink-0 place-items-center disabled:opacity-40"
     >
       {dir < 0 ? <ChevronLeft className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
     </button>
   );
 
   return (
-    <div className="mb-6">
-      <div className="relative">
-        {arrow(-1, rail.left)}
-        <div className="pointer-events-none absolute inset-y-0 left-7 z-10 w-10 bg-gradient-to-r from-canvas/90 to-transparent" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-y-0 right-7 z-10 w-10 bg-gradient-to-l from-canvas/90 to-transparent" aria-hidden="true" />
-        {arrow(1, rail.right)}
-        <div
-          ref={railRef}
-          onScroll={updateRail}
-          className="scrollbar-hide flex gap-2 overflow-x-auto px-10 py-0.5"
-          role="group"
-          aria-label="Skill categories"
-        >
-          {[{ id: 'all' as const, title: 'All', icon: LayoutGrid }, ...SECTIONS].map((c) => {
-            const n = c.id === 'all' ? SKILLS.length : inSection(c.id).length;
-            const on = filter === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onFilter(c.id)}
-                className={cn('app-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition duration-200', on ? 'border-accent/70 bg-accent-tint text-fg shadow-[0_0_16px_rgba(232,103,53,0.22)]' : 'border-line bg-surface text-fg-muted hover:border-white/20 hover:bg-surface-raised hover:text-fg')}
-              >
-                <c.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                {chipLabel(c.title)}
-                <span className="text-fg-subtle">{n}</span>
-              </button>
-            );
-          })}
-        </div>
+    <div className="mb-5 flex items-center gap-1">
+      {arrow(-1, rail.left)}
+      <div
+        ref={railRef}
+        onScroll={updateRail}
+        className="scrollbar-hide flex min-w-0 flex-1 scroll-px-1 gap-1 overflow-x-auto p-1"
+        role="group"
+        aria-label="Skill categories"
+      >
+        {[{ id: 'all' as const, title: 'All' }, ...SECTIONS].map((c) => {
+          const n = c.id === 'all' ? SKILLS.length : inSection(c.id).length;
+          const on = filter === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onFilter(c.id)}
+              className={cn('app-focus inline-flex h-8 shrink-0 items-center gap-1.5 rounded px-3 text-sm font-medium', on ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:bg-surface hover:text-fg')}
+            >
+              {chipLabel(c.title)}
+              <span className="tabular text-xs text-fg-subtle">{n}</span>
+            </button>
+          );
+        })}
       </div>
-      <div className="relative mx-10 mt-2.5 h-[3px] overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
-        <div
-          className="bg-brand-gradient absolute inset-y-0 rounded-full shadow-[0_0_12px_rgba(232,103,53,0.55)]"
-          style={{ width: `${rail.thumb}%`, left: `${rail.progress * (100 - rail.thumb)}%` }}
-        />
-      </div>
+      {arrow(1, rail.right)}
     </div>
   );
 }
 
 function FeatureTile({ f, skill }: { f: EditingSkill['features'][number]; skill: EditingSkill }) {
   return (
-    <li className="flex gap-4 rounded-xl border border-line bg-surface p-4">
-      {f.showcase && <ShowcasePlayer showcase={f.showcase} label={`${skill.name}: ${f.title} showcase`} className="w-28 shrink-0 sm:w-32" />}
+    <li className="flex items-start gap-4 py-3">
+      {f.showcase && <ShowcasePlayer showcase={f.showcase} label={`${skill.name}: ${f.title} showcase`} className="w-24 shrink-0 sm:w-32" />}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h4 className="text-sm font-semibold text-fg">{f.title}</h4>
           {f.status === 'live' ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-success/30 px-2 py-0.5 text-[11px] text-success">
+            <span className="app-badge bg-surface-raised text-fg-muted">
               <Check className="h-3 w-3" aria-hidden="true" /> In your edit
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] text-fg-subtle">
+            <span className="app-badge bg-surface-raised text-fg-muted">
               <Clock className="h-3 w-3" aria-hidden="true" /> Preview only
             </span>
           )}
@@ -179,27 +159,6 @@ function FeatureTile({ f, skill }: { f: EditingSkill['features'][number]; skill:
         <p className="mt-1 text-sm text-fg-muted">{f.what}</p>
       </div>
     </li>
-  );
-}
-
-/** A skill in the library grid: its cover (the skill on the kind of video it is for), name and what it suits. */
-function StyleTile({ skill, selected, onSelect }: { skill: EditingSkill; selected: boolean; onSelect: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onSelect}
-      className={cn('app-focus flex w-full flex-col gap-2 rounded-xl border p-2 text-left', selected ? 'border-accent bg-accent-tint' : 'border-line bg-surface hover:bg-surface-raised')}
-    >
-      <span className="relative block">
-        <ShowcaseThumbnail showcase={skill.hero} className="w-full" />
-        <span className="absolute bottom-1.5 left-1.5 right-1.5 truncate rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white">{skill.shown}</span>
-      </span>
-      <span className="min-w-0 px-1 pb-1">
-        <span className="block text-sm font-semibold text-fg">{skill.name}</span>
-        <span className="mt-0.5 line-clamp-2 block text-xs text-fg-muted">{skill.bestFor}</span>
-      </span>
-    </button>
   );
 }
 
@@ -213,16 +172,13 @@ function AnimationBrief({ value, onChange }: { value: string; onChange: (next: s
   const left = Math.max(0, 500 - value.length);
   const near = left <= 50;
   return (
-    <details className="group mb-3 rounded-xl border border-line bg-surface">
-      <summary className="app-focus flex cursor-pointer select-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-fg">
-        <span className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-          <span className="font-medium">Describe your animation <span className="text-fg-subtle">(optional)</span></span>
-        </span>
-        <span className="text-xs text-fg-muted group-open:hidden">Add a short brief to tailor the graphics</span>
+    <details className="group">
+      <summary className="app-focus flex min-h-8 cursor-pointer select-none items-center gap-2 text-sm text-fg">
         <ChevronRight className="h-4 w-4 text-fg-muted transition group-open:rotate-90" aria-hidden="true" />
+        <span className="font-medium">Describe your animation <span className="text-fg-subtle">(optional)</span></span>
+        <span className="ml-auto hidden text-xs text-fg-muted sm:block group-open:sm:hidden">Add a short brief to tailor the graphics</span>
       </summary>
-      <div className="border-t border-line px-4 py-3">
+      <div className="pt-2">
         <label htmlFor="animation-brief" className="sr-only">Describe your animation</label>
         <textarea
           id="animation-brief"
@@ -230,9 +186,9 @@ function AnimationBrief({ value, onChange }: { value: string; onChange: (next: s
           onChange={(e) => onChange(e.target.value.slice(0, 500))}
           rows={3}
           placeholder="e.g. Visualize my tech workflow as numbered steps with a small icon on each. Use a chart when I compare the two tools."
-          className="app-focus block w-full resize-none rounded-md border border-line bg-canvas px-3 py-2 text-sm text-fg placeholder:text-fg-subtle"
+          className="app-input block w-full resize-y"
         />
-        <div className="mt-2 flex items-center justify-between text-xs">
+        <div className="mt-2 flex items-start justify-between gap-3 text-xs">
           <p className="text-fg-muted">The AI follows your brief where it can (graphics, visuals, hook, transitions), on top of the skill&rsquo;s own style.</p>
           <p aria-live="polite" className={cn('tabular shrink-0', near ? 'text-warning' : 'text-fg-subtle')}>{left} left</p>
         </div>
@@ -332,20 +288,20 @@ export default function SkillsEditor() {
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="min-w-0 py-6">
         <PageHeader
           title="Skills Editor"
           subtitle="Pick an editing skill, upload your raw footage, and the AI edit follows that skill's style. Watch what each skill does before you use it."
-          actions={usage ? <UsagePill usage={usage} /> : null}
+          actions={usage ? <EditAllowance usage={usage} /> : null}
         />
 
         {loadError && (
-          <p role="alert" className="mb-6 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">{loadError}</p>
+          <p role="alert" className="mb-4 text-sm text-danger">{loadError}</p>
         )}
 
-        <section aria-labelledby="library-heading" className="mb-10">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="library-heading" className="text-lg font-semibold text-fg">
+        <section aria-labelledby="library-heading" className="mb-8">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="library-heading">
               Skill library <span className="text-sm font-normal text-fg-subtle">({SKILLS.length} skills)</span>
             </h2>
             <label className="relative w-full sm:w-72">
@@ -356,33 +312,33 @@ export default function SkillsEditor() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search: neon, podcast, pixel, blueprint..."
-                className="app-focus w-full rounded-xl border border-line bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-fg-subtle"
+                className="app-input w-full pl-9"
               />
             </label>
           </div>
           <CategoryRail filter={filter} onFilter={setFilter} />
           {visible ? (
             visible.length ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {visible.map((x) => (
                   <StyleTile key={x.id} skill={x} selected={x.id === skill.id} onSelect={() => select(x.id)} />
                 ))}
               </div>
             ) : (
-              <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">
+              <p className="app-panel p-4 text-sm text-fg-muted [overflow-wrap:anywhere]">
                 No skill matches &ldquo;{query}&rdquo;. Try a medium (ink, neon, pixel) or a use (podcast, product, history).
               </p>
             )
           ) : SECTIONS.map((sec, k) => (
             <div key={sec.id} className={k ? 'mt-8' : ''}>
-              <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-                <h3 className="app-label flex items-center gap-2">
-                  <sec.icon className="h-4 w-4 text-accent" aria-hidden="true" />
+              <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="flex items-center gap-2">
+                  <sec.icon className="text-fg-muted" aria-hidden="true" />
                   {sec.title}
                 </h3>
                 <p className="text-xs text-fg-subtle">{sec.blurb}</p>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {SKILLS.filter((x) => x.category === sec.id).map((x) => (
                   <StyleTile key={x.id} skill={x} selected={x.id === skill.id} onSelect={() => select(x.id)} />
                 ))}
@@ -391,14 +347,14 @@ export default function SkillsEditor() {
           ))}
         </section>
 
-        <section ref={detailRef} aria-labelledby="skill-heading" className="mb-10 grid scroll-mt-6 gap-6 lg:grid-cols-[minmax(0,320px)_1fr]">
-          <div>
+        <section ref={detailRef} aria-labelledby="skill-heading" className="mb-8 grid scroll-mt-6 grid-cols-1 gap-6 border-t border-line pt-6 lg:grid-cols-[minmax(0,30%)_minmax(0,1fr)]">
+          <div className="min-w-0">
             {/* Keyed so switching skills starts the new showcase from its first frame. */}
             <ShowcasePlayer key={skill.id} showcase={skill.hero} label={`${skill.name}: everything together`} className="mx-auto w-full max-w-[320px]" />
             <p className="mt-2 text-center text-xs text-fg-subtle">Sample footage and sample captions.</p>
           </div>
           <div className="min-w-0">
-            <h2 id="skill-heading" className="text-xl font-semibold text-fg">{skill.name}</h2>
+            <h2 id="skill-heading">{skill.name}</h2>
             <p className="mt-1 text-sm text-fg-muted">{skill.tagline}</p>
             {skill.bestFor && (
               <p className="mt-2 text-sm text-fg">
@@ -409,23 +365,20 @@ export default function SkillsEditor() {
 
             <h3 className="app-label mb-2 mt-6">What it does</h3>
             <ol className="space-y-2">
-              {skill.how.map((step, k) => (
-                <li key={step} className="flex gap-3 text-sm text-fg">
-                  <span className="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-semibold text-accent">{k + 1}</span>
-                  <span>{step}</span>
-                </li>
+              {skill.how.map((step) => (
+                <li key={step} className="text-sm text-fg">{step}</li>
               ))}
             </ol>
 
             <h3 className="app-label mb-2 mt-6">What&rsquo;s in it</h3>
-            <ul className="grid gap-3">
+            <ul className="divide-y divide-line">
               {skill.features.map((f) => <FeatureTile key={f.id} f={f} skill={skill} />)}
             </ul>
 
             <h3 className="app-label mb-2 mt-6">Rules it edits by</h3>
-            <dl className="grid gap-3 sm:grid-cols-2">
+            <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {skill.rules.map((r) => (
-                <div key={r.title} className="rounded-lg border border-line p-3">
+                <div key={r.title}>
                   <dt className="text-sm font-medium text-fg">{r.title}</dt>
                   <dd className="mt-1 text-xs text-fg-muted">{r.what}</dd>
                 </div>
@@ -436,13 +389,12 @@ export default function SkillsEditor() {
           </div>
         </section>
 
-        <section aria-labelledby="use-heading" className="mb-10 space-y-4">
+        <section aria-labelledby="use-heading" className="mb-8 space-y-3 border-t border-line pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="use-heading" className="flex items-center gap-2 text-lg font-semibold text-fg">
-              <Wand2 className="h-5 w-5 text-accent" aria-hidden="true" />
+            <h2 id="use-heading">
               {mode === 'story' ? `Animate a story with ${skill.name}` : `Edit a video with ${skill.name}`}
             </h2>
-            <div className="inline-flex rounded-lg border border-line p-0.5" role="group" aria-label="How to use this skill">
+            <div className="flex flex-wrap gap-1" role="group" aria-label="How to use this skill">
               {(
                 [
                   ['upload', 'Upload a video'],
@@ -457,7 +409,7 @@ export default function SkillsEditor() {
                     setMode(m);
                     track('skills_mode_switched', { mode: m });
                   }}
-                  className={cn('app-focus rounded-md px-3 py-1.5 text-sm', mode === m ? 'bg-accent-tint text-fg' : 'text-fg-muted hover:text-fg')}
+                  className={cn('app-focus h-8 rounded px-3 text-sm font-medium', mode === m ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:text-fg')}
                 >
                   {label}
                 </button>
@@ -468,25 +420,19 @@ export default function SkillsEditor() {
           {!usage ? (
             <Skeleton className="h-48" />
           ) : !usage.available ? (
-            <div className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">The editor is almost ready. Check back soon.</div>
+            <div className="app-panel p-4 text-sm text-fg-muted">The editor is almost ready. Check back soon.</div>
           ) : usage.locked || !usage.canStart ? (
             usage.locked ? (
               <LockedCard usage={usage} />
             ) : (
-              <div className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">
+              <div className="app-panel p-4 text-sm text-fg-muted">
                 You&rsquo;ve used all {usage.limit} edits for this period. More unlock on {resetDate(usage)}.
               </div>
             )
           ) : mode === 'story' ? (
             <StoryForm skill={skill} />
           ) : upload ? (
-            <div className="rounded-xl border border-line bg-surface p-6" aria-live="polite">
-              <p className="truncate text-sm font-medium text-fg">Uploading {upload.name}</p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-valuenow={upload.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
-                <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${upload.pct}%` }} />
-              </div>
-              <p className="tabular mt-2 text-xs text-fg-muted">{upload.pct}%. Keep this tab open until the upload finishes.</p>
-            </div>
+            <UploadProgress {...upload} />
           ) : (
             <>
               <AnimationBrief value={animationNote} onChange={setAnimationNote} />
@@ -498,7 +444,7 @@ export default function SkillsEditor() {
                 accept={ACCEPT}
               />
               {inProgressId && (
-                <Link to={`/skills/${inProgressId}`} className="app-focus inline-block rounded text-sm font-medium text-accent hover:underline">
+                <Link to={`/skills/${inProgressId}`} className="app-focus inline-flex h-8 items-center text-sm font-medium text-fg underline">
                   Open the edit in progress
                 </Link>
               )}
@@ -507,24 +453,11 @@ export default function SkillsEditor() {
         </section>
 
         <section aria-labelledby="skill-edits-heading">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <h2 id="skill-edits-heading" className="flex items-center gap-2 text-lg font-semibold text-fg">
-              <Sparkles className="h-5 w-5 text-accent" aria-hidden="true" />
-              Your skill edits
-            </h2>
-            <Link to="/editor" className="app-focus rounded text-sm text-fg-muted hover:text-fg hover:underline">Open the classic editor</Link>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="skill-edits-heading">Your skill edits</h2>
+            <Link to="/editor" className="app-focus inline-flex h-8 items-center rounded text-sm text-fg-muted hover:text-fg hover:underline">Open the classic editor</Link>
           </div>
-          {!projects ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28" />)}
-            </div>
-          ) : projects.length === 0 ? (
-            <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">Edits you make with a skill will show up here.</p>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((p) => <ProjectCard key={p.id} p={p} base="/skills" />)}
-            </ul>
-          )}
+          <ProjectList projects={projects} base="/skills" empty="Edits you make with a skill will show up here." />
         </section>
       </div>
     </UserPage>

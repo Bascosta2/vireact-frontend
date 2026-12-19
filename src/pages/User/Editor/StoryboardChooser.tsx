@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/app/Button';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -47,30 +47,27 @@ function OptionCard({ o, k, selected, onSelect }: { o: StoryboardOption; k: numb
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={cn('app-focus flex h-full w-full flex-col rounded-xl border p-4 text-left', selected ? 'border-accent bg-accent-tint' : 'border-line bg-surface hover:bg-surface-raised')}
+      className={cn('app-focus flex h-full min-w-0 flex-col p-4 text-left', selected ? 'bg-surface-raised text-fg' : 'hover:bg-surface-raised')}
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wide text-fg-subtle">Storyboard {k + 1}</span>
-        {selected && <Check className="h-4 w-4 text-accent" aria-hidden="true" />}
+      <span className="flex w-full items-center justify-between gap-2">
+        <span className="sr-only">Storyboard {k + 1}</span>
+        <span className="text-base font-semibold text-fg">{o.title}</span>
+        {selected && <Check aria-hidden="true" />}
       </span>
-      <span className="mt-1 block text-base font-semibold text-fg">{o.title}</span>
-      {o.angle && <span className="mt-1 inline-block w-fit rounded-full border border-line px-2 py-0.5 text-[11px] text-fg-muted">{o.angle}</span>}
+      {o.angle && <span className="app-label mt-1">{o.angle}</span>}
       <span className="mt-2 block text-sm text-fg-muted">{o.logline}</span>
-      <ol className="mt-3 space-y-2">
+      <ol className="mt-3 w-full divide-y divide-line border-t border-line">
         {o.scenes.map((sc, j) => (
-          <li key={j} className="rounded-lg border border-line bg-canvas/40 p-2">
-            <span className="block text-sm text-fg">
-              <span className="tabular mr-1 text-fg-subtle">{j + 1}.</span>
-              {sc.narration}
-            </span>
-            <span className="mt-1 flex flex-wrap gap-1">
-              {sc.backdrop !== 'scene' && <span className="rounded bg-surface-raised px-1.5 py-0.5 text-[11px] text-fg-subtle">{BACKDROP_LABEL[sc.backdrop] ?? sc.backdrop}</span>}
-              {sc.graphic && <span className="rounded bg-surface-raised px-1.5 py-0.5 text-[11px] text-fg-subtle">{graphicSummary(sc.graphic)}</span>}
+          <li key={j} className="py-2">
+            <span className="block text-sm text-fg">{sc.narration}</span>
+            <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-muted">
+              {sc.backdrop !== 'scene' && <span>{BACKDROP_LABEL[sc.backdrop] ?? sc.backdrop}</span>}
+              {sc.graphic && <span>{graphicSummary(sc.graphic)}</span>}
             </span>
           </li>
         ))}
       </ol>
-      <span className="tabular mt-3 block text-xs text-fg-subtle">
+      <span className="tabular mt-auto block pt-3 text-xs text-fg-muted">
         {o.scenes.length} scenes · about {estimateSec(o)}s · {o.mood} music
       </span>
     </button>
@@ -129,40 +126,40 @@ export default function StoryboardChooser({ project, onDone, onRegenerated }: { 
 
   const chosen = selected === null ? null : sb.options[selected];
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6 [overflow-wrap:anywhere]">
       <div>
-        <h1 className="text-xl font-semibold text-fg">{step === 'pick' ? 'Pick your storyboard' : 'Confirm your storyboard'}</h1>
+        <h1 className="app-title">{step === 'pick' ? 'Pick your storyboard' : 'Confirm your storyboard'}</h1>
         <p className="mt-1 text-sm text-fg-muted">
           Your idea: &ldquo;{sb.prompt}&rdquo; · {style?.name ?? 'Animated'} · about {sb.lengthSec}s
         </p>
       </div>
-      {project.error && <p className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning">{project.error}</p>}
+      {project.error && <p className="text-sm text-warning">{project.error}</p>}
       {error && (
-        <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
 
       {step === 'pick' ? (
         <>
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="app-panel grid grid-cols-1 divide-y divide-line lg:grid-cols-3 lg:divide-x lg:divide-y-0">
             {sb.options.map((o, k) => (
               <OptionCard key={k} o={o} k={k} selected={selected === k} onSelect={() => pick(k)} />
             ))}
           </div>
 
           {chosen && (
-            <div className="space-y-3 rounded-xl border border-line bg-surface p-4">
-              <h2 className="text-base font-semibold text-fg">Make it yours (optional)</h2>
+            <div className="space-y-3">
+              <h2>Make it yours (optional)</h2>
               <p className="text-sm text-fg-muted">Change any words before it is animated. The scenes, graphics and timing follow your words.</p>
               <label className="block">
-                <span className="text-xs font-medium text-fg-muted">Title</span>
-                <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} className="app-focus mt-1 w-full rounded-lg border border-line bg-canvas p-2 text-sm text-fg" />
+                <span className="app-label">Title</span>
+                <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} className="app-input mt-1 w-full" />
               </label>
               {chosen.scenes.map((_, j) => (
                 <label key={j} className="block">
-                  <span className="text-xs font-medium text-fg-muted">Scene {j + 1}</span>
-                  <textarea value={words[j] ?? ''} maxLength={260} rows={2} onChange={(e) => setWords((w) => w.map((x, i) => (i === j ? e.target.value : x)))} className="app-focus mt-1 w-full resize-y rounded-lg border border-line bg-canvas p-2 text-sm text-fg" />
+                  <span className="app-label">Scene {j + 1}</span>
+                  <textarea value={words[j] ?? ''} maxLength={260} rows={2} onChange={(e) => setWords((w) => w.map((x, i) => (i === j ? e.target.value : x)))} className="app-input mt-1 w-full resize-y" />
                 </label>
               ))}
               <Button onClick={() => setStep('confirm')} disabled={!title.trim() || words.filter((w) => w.trim().split(/\s+/).length >= 3).length < 2}>
@@ -173,14 +170,14 @@ export default function StoryboardChooser({ project, onDone, onRegenerated }: { 
           )}
 
           <form
-            className="space-y-3 rounded-xl border border-line bg-surface p-4"
+            className="space-y-3 border-t border-line pt-4"
             onSubmit={(e) => {
               e.preventDefault();
               void newOnes();
             }}
           >
-            <h2 className="text-base font-semibold text-fg">None of these?</h2>
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} placeholder="Optional: what to change, e.g. funnier, more facts, a happier ending" className="app-focus w-full rounded-lg border border-line bg-canvas p-2 text-sm text-fg placeholder:text-fg-subtle" />
+            <h2>None of these?</h2>
+            <textarea aria-label="Changes for new storyboards" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} placeholder="Optional: what to change, e.g. funnier, more facts, a happier ending" className="app-input w-full" />
             <div className="flex flex-wrap items-center gap-3">
               <Button type="submit" variant="secondary" disabled={busy !== null || sb.roundsLeft === 0}>
                 {busy === 'new' ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
@@ -192,13 +189,12 @@ export default function StoryboardChooser({ project, onDone, onRegenerated }: { 
         </>
       ) : (
         chosen && (
-          <div className="space-y-4 rounded-xl border border-accent/40 bg-surface p-5">
+          <div className="app-panel space-y-4 p-4">
             <p className="text-sm text-fg-muted">This is the video Vireact will animate in {style?.name ?? 'your style'}. Check it reads the way you want.</p>
-            <h2 className="text-lg font-semibold text-fg">{title}</h2>
-            <ol className="space-y-2">
+            <h2>{title}</h2>
+            <ol className="divide-y divide-line border-y border-line">
               {chosen.scenes.map((sc, j) => (
-                <li key={j} className="rounded-lg border border-line p-3 text-sm text-fg">
-                  <span className="tabular mr-1 text-fg-subtle">{j + 1}.</span>
+                <li key={j} className="py-3 text-sm text-fg">
                   {words[j]?.trim() || sc.narration}
                   {sc.graphic && <span className="mt-1 block text-xs text-fg-subtle">{graphicSummary(sc.graphic)}</span>}
                 </li>
@@ -207,7 +203,7 @@ export default function StoryboardChooser({ project, onDone, onRegenerated }: { 
             <p className="text-xs text-fg-subtle">Making the video uses one edit. You can still change captions, the hook, music and style afterwards.</p>
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => void make()} disabled={busy !== null}>
-                {busy === 'make' ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
+                {busy === 'make' && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}
                 Confirm and animate
               </Button>
               <Button variant="ghost" onClick={() => setStep('pick')} disabled={busy !== null}>
