@@ -2,11 +2,35 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { ScoreRing } from './ScoreRing';
+import { ScoreLabel } from './ScoreLabel';
+import { Sparkline } from './MetricCard';
+import { formatAppDate, videoName } from '@/lib/video-file';
 import { AdvancedAnalyticsCallout } from './AdvancedAnalyticsCallout';
 import { Select } from './Select';
 import { presetFeatureIds } from '@/lib/analysis-presets';
 import { statusKind, isPendingVideo } from '@/lib/video-status';
 import { featureLabel, ANALYSIS_FEATURES_UI } from '@/data/analysis-features';
+
+describe('Workspace display conventions', () => {
+  it.each([[39, 'Needs work'], [40, 'Fair'], [41, 'Fair'], [69, 'Fair'], [70, 'Strong']] as const)(
+    'explains %i without relying on color', (score, label) => {
+      const html = renderToStaticMarkup(<ScoreLabel score={score} />);
+      expect(html).toContain(label);
+      expect(html).toContain(String(score));
+    }
+  );
+
+  it('does not infer a trend from two results', () => {
+    expect(renderToStaticMarkup(<Sparkline values={[42, 41]} />)).not.toContain('<path');
+    expect(renderToStaticMarkup(<Sparkline values={[42, 41, 50]} />)).toContain('<path');
+  });
+
+  it('replaces placeholder titles and uses a consistent date', () => {
+    const createdAt = '2026-11-05T12:00:00';
+    expect(videoName({ title: 'Untitled video', filename: 'v15044gf0000dc52c4fe91e583cd9f33.mp4', createdAt })).toBe('Video from Nov 5');
+    expect(formatAppDate(createdAt)).toBe('Nov 5, 2026');
+  });
+});
 
 describe('ScoreRing', () => {
   it('announces the score in words', () => {

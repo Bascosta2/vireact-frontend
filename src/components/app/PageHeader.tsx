@@ -5,9 +5,9 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <h1 className="app-title">{title}</h1>
-        {subtitle && <p className="mt-2 max-w-[65ch] text-base text-fg-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-1 max-w-[65ch] text-sm text-fg-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
+      {actions && <div className="flex max-w-full flex-wrap gap-2">{actions}</div>}
     </header>
   );
 }

@@ -12,7 +12,7 @@ export function UsageMeter({ compact = false, className }: { compact?: boolean; 
 
   if (q.limit == null) {
     return (
-      <div className={cn('rounded-xl border border-line bg-surface p-3', className)}>
+      <div className={cn('rounded border border-line bg-surface p-3', className)}>
         <p className="tabular text-sm text-fg">{q.used} analyses this month</p>
         <p className="mt-0.5 text-xs text-fg-muted">Unlimited plan</p>
       </div>
@@ -24,7 +24,7 @@ export function UsageMeter({ compact = false, className }: { compact?: boolean; 
   const showUpgrade = q.plan !== 'enterprise' && (q.plan !== 'pro' || atLimit);
 
   return (
-    <div className={cn('rounded-xl border border-line bg-surface p-3', className)}>
+    <div className={cn('rounded border border-line bg-surface p-3', className)}>
       <p className="tabular text-sm text-fg">
         {q.lifetime ? `${q.used} of ${q.limit} free analyses used` : trialActive ? `${q.used} of ${q.limit} trial analyses` : `${q.used} of ${q.limit} analyses this month`}
       </p>
@@ -37,21 +37,21 @@ export function UsageMeter({ compact = false, className }: { compact?: boolean; 
         aria-valuenow={q.used}
       >
         <div
-          className={cn('h-full origin-left rounded-full', atLimit ? 'bg-danger' : pct >= 80 ? 'bg-warning' : 'bg-accent')}
-          style={{ transform: `scaleX(${Math.max(pct, 2) / 100})` }}
+          className={cn('h-full origin-left rounded-full', atLimit ? 'bg-danger' : pct >= 80 ? 'bg-warning' : 'bg-fg')}
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
       <div className={cn('mt-2 flex items-center justify-between gap-2 text-xs', compact && 'flex-col items-start')}>
         {reset && <span className="text-fg-muted">{trialActive ? 'Trial ends' : 'Resets'} {reset}</span>}
         {q.lifetime && !reset && <span className="text-fg-muted">Free plan</span>}
         {trialEligible ? (
-          <Link to={TRIAL_PATH} className="app-focus rounded font-medium text-accent hover:underline">
+          <Link to={TRIAL_PATH} className="app-focus rounded font-medium text-fg-muted hover:underline">
             Try free for {trialDays} days
           </Link>
         ) : (
           showUpgrade &&
           !trialActive && (
-            <Link to="/subscription-plans" className="app-focus rounded font-medium text-accent hover:underline">
+            <Link to="/subscription-plans" className="app-focus rounded font-medium text-fg-muted hover:underline">
               Upgrade
             </Link>
           )

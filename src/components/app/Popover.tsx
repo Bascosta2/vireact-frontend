@@ -76,7 +76,7 @@ export function Popover({
         <div
           id={panelId}
           className={cn(
-            'app-glass absolute z-50 rounded-xl border border-line p-1 shadow-xl shadow-black/50',
+            'app-glass absolute z-50 rounded border border-line p-1',
             side === 'bottom-start' && 'left-0 top-full mt-2',
             side === 'bottom-end' && 'right-0 top-full mt-2',
             side === 'right-start' && 'left-full top-0 ml-2',

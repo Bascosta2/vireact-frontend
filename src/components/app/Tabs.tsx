@@ -39,7 +39,7 @@ export function Tabs<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white/[0.02] p-1 [scrollbar-width:none]"
+        className="flex flex-wrap gap-1"
       >
         {tabs.map((t, i) => (
           <button
@@ -56,9 +56,9 @@ export function Tabs<T extends string>({
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'app-focus h-10 flex-1 shrink-0 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 sm:px-4',
+              'app-focus h-8 whitespace-nowrap rounded px-3 text-sm font-semibold transition-colors duration-150',
               value === t.id
-                ? 'bg-surface-raised text-fg shadow-[0_0_0_1px_rgba(232,103,53,0.35),0_0_18px_rgba(232,103,53,0.15)]'
+                ? 'bg-surface-raised text-fg'
                 : 'text-fg-muted hover:bg-white/[0.04] hover:text-fg'
             )}
           >

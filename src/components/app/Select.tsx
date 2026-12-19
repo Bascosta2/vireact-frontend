@@ -78,7 +78,7 @@ export function Select({ id, label, value, options, onChange, className }: Selec
         aria-controls={open ? listId : undefined}
         aria-label={label}
         onClick={() => setOpen((v) => !v)}
-        className="app-focus app-glass flex h-11 w-full min-w-[9.5rem] items-center justify-between gap-2 rounded-lg px-3 text-left text-sm text-fg"
+        className="app-focus app-input flex h-8 max-md:h-10 w-full min-w-[9.5rem] items-center justify-between gap-2 rounded px-3 text-left text-sm text-fg"
       >
         <span className="truncate">{selected?.label}</span>
         <ChevronDown className={cn('h-4 w-4 shrink-0 text-fg-subtle transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
@@ -90,7 +90,7 @@ export function Select({ id, label, value, options, onChange, className }: Selec
           aria-label={label}
           aria-activedescendant={`${id}-${selected?.value}`}
           onKeyDown={onListKey}
-          className="app-glass absolute top-full right-0 z-30 mt-2 min-w-full overflow-hidden rounded-xl p-1"
+          className="app-glass absolute top-full right-0 z-30 mt-2 min-w-full overflow-hidden rounded p-1"
         >
           {options.map((opt, i) => {
             const active = opt.value === value;
@@ -107,8 +107,8 @@ export function Select({ id, label, value, options, onChange, className }: Selec
                   tabIndex={-1}
                   onClick={() => pick(opt.value)}
                   className={cn(
-                    'app-focus flex h-10 w-full items-center rounded-lg px-3 text-left text-sm',
-                    active ? 'bg-accent-tint text-fg' : 'text-fg-muted hover:bg-white/5 hover:text-fg'
+                    'app-focus flex h-8 w-full items-center rounded px-3 text-left text-sm',
+                    active ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:bg-white/5 hover:text-fg'
                   )}
                 >
                   {opt.label}

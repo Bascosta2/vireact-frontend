@@ -87,9 +87,9 @@ export const isMachineName = (filename: string | undefined | null): boolean => {
 export const displayVideoTitle = (filename: string | undefined, createdAt?: string): string => {
   const raw = (filename ?? '').trim().replace(/\.[a-z0-9]{2,4}$/i, '');
   const date = createdAt ? new Date(createdAt) : null;
-  if (!raw || isMachineName(raw)) {
+  if (!raw || /^untitled video$/i.test(raw) || isMachineName(raw)) {
     return date && !Number.isNaN(date.getTime())
-      ? `Video from ${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
+      ? `Video from ${shortDate(createdAt)}`
       : 'Untitled video';
   }
   return cleanVideoTitle(repairMojibake(filename ?? ''));
@@ -97,7 +97,13 @@ export const displayVideoTitle = (filename: string | undefined, createdAt?: stri
 
 const shortDate = (createdAt?: string) => {
   const date = createdAt ? new Date(createdAt) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
+};
+
+const appDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+export const formatAppDate = (value: Date | string | number) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : appDate.format(date);
 };
 
 /** What a list needs to name a video. */
@@ -115,10 +121,10 @@ export interface NameableVideo {
  */
 export const videoName = (v: NameableVideo): string => {
   const own = v.title?.trim();
-  if (own) return own;
+  if (own && !/^untitled video$/i.test(own) && !isMachineName(own)) return own;
   const source = v.sourceTitle?.trim();
-  if (source) return cleanVideoTitle(repairMojibake(source));
-  if (!isMachineName(v.filename)) return cleanVideoTitle(repairMojibake(v.filename ?? ''));
+  if (source && !/^untitled video$/i.test(source) && !isMachineName(source)) return cleanVideoTitle(repairMojibake(source));
+  if (!isMachineName(v.filename) && !/^untitled video(?:\.\w+)?$/i.test(v.filename ?? '')) return cleanVideoTitle(repairMojibake(v.filename ?? ''));
   const spoken = v.autoTitle?.trim();
   if (spoken) return `“${spoken.charAt(0).toUpperCase()}${spoken.slice(1)}”`;
   const day = shortDate(v.createdAt);
@@ -141,4 +147,5 @@ export const formatDuration = (seconds?: number | null): string => {
 export const scoreTone = (score: number): 'success' | 'warning' | 'danger' =>
   score >= 70 ? 'success' : score >= 40 ? 'warning' : 'danger';
 
-export const scoreWord = (score: number): string => (score >= 70 ? 'Strong' : score >= 40 ? 'Fair' : 'Weak');
+const SCORE_LABELS = { success: 'Strong', warning: 'Fair', danger: 'Needs work' } as const;
+export const scoreWord = (score: number) => SCORE_LABELS[scoreTone(score)];

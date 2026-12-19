@@ -17,7 +17,7 @@ export function ScoreRing({ score, size = 48, label = 'Virality score', classNam
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--app-border-control)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}

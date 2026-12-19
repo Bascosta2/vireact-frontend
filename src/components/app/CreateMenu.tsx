@@ -24,13 +24,13 @@ export function CreateMenu({ side = 'bottom-end', className, buttonClassName }: 
             const Icon = c.icon;
             return (
               <li key={c.id}>
-                <Link to={c.href} onClick={close} className="app-focus flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-fg hover:bg-white/5">
+                <Link to={c.href} onClick={close} className="app-focus flex h-10 items-center gap-3 rounded px-3 text-sm text-fg hover:bg-white/5">
                   <Icon className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
                   <span className="flex-1">{c.label}</span>
                   {c.shortcut && (
                     <span className="flex gap-1" aria-label={`Shortcut ${c.shortcut}`}>
                       {c.shortcut.split(' ').map((k, i) => (
-                        <kbd key={i} className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-fg-muted">
+                        <kbd key={i} className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-xs text-fg-muted">
                           {k.toUpperCase()}
                         </kbd>
                       ))}

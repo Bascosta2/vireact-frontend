@@ -1,4 +1,5 @@
 import { ANALYSIS_STATUS, UPLOAD_STATUS } from '@/constants';
+import { formatAppDate } from './video-file';
 
 export type StatusKind = 'complete' | 'analyzing' | 'queued' | 'failed' | 'uploading' | 'pending';
 
@@ -31,7 +32,4 @@ export const isPendingVideo = (
   return Number.isNaN(changed) || now - changed < ABANDONED_PENDING_MS;
 };
 
-export const formatVideoDate = (iso: string): string => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-};
+export const formatVideoDate = (iso: string): string => Number.isNaN(Date.parse(iso)) ? '' : formatAppDate(iso);

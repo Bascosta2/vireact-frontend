@@ -14,7 +14,7 @@ const META: Record<StatusKind, { text: string; cls: string; Icon: typeof Clock; 
 export function StatusPill({ kind, className }: { kind: StatusKind; className?: string }) {
   const { text, cls, Icon, spin } = META[kind];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium', cls, className)}>
+    <span className={cn('app-badge', cls, className)}>
       <Icon className={cn('h-3.5 w-3.5', spin && 'motion-safe:animate-spin')} aria-hidden="true" />
       {text}
     </span>

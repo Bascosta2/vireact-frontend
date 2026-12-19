@@ -60,7 +60,7 @@ export function ProgressPanel({
 
   if (stage === 'ready') {
     return (
-      <section role="status" className="rounded-xl border border-line bg-surface p-6">
+      <section role="status" className="rounded border border-line bg-surface p-6">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-success" aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export function ProgressPanel({
 
   if (stage === 'failed') {
     return (
-      <section role="alert" className="rounded-xl border border-danger/50 bg-surface p-6">
+      <section role="alert" className="rounded border border-danger/50 bg-surface p-6">
         <div className="flex items-start gap-3">
           <AlertCircle className="mt-0.5 h-6 w-6 shrink-0 text-danger" aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ export function ProgressPanel({
   }
 
   return (
-    <section role="status" aria-live="polite" className="rounded-xl border border-line bg-surface p-6">
+    <section role="status" aria-live="polite" className="rounded border border-line bg-surface p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-fg">Analyzing your video</h2>
         <span className="tabular text-sm text-fg-muted" aria-label={`Elapsed ${formatElapsed(now - startedAt)}`}>
@@ -123,11 +123,11 @@ export function ProgressPanel({
                 className={cn(
                   'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold',
                   done && 'border-success bg-success text-on-brand',
-                  active && 'border-accent text-accent',
+                  active && 'border-fg-muted text-fg-muted',
                   !done && !active && 'border-control text-fg-subtle'
                 )}
               >
-                {done ? '✓' : i + 1}
+                {done ? '✓' : active ? '•' : null}
               </span>
               <span className={cn('text-sm', active ? 'font-medium text-fg' : done ? 'text-fg-muted' : 'text-fg-subtle')}>
                 {step.label}
@@ -151,8 +151,8 @@ export function ProgressPanel({
           aria-valuenow={Math.round(uploadPercent)}
         >
           <div
-            className="h-full origin-left rounded-full bg-accent transition-transform duration-200 ease-app-out"
-            style={{ transform: `scaleX(${Math.max(0.02, uploadPercent / 100)})` }}
+            className="h-full origin-left rounded-full bg-fg transition-transform duration-200 ease-app-out"
+            style={{ transform: `scaleX(${Math.max(0, uploadPercent / 100)})` }}
           />
         </div>
       )}

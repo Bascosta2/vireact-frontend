@@ -56,16 +56,16 @@ export const Dropzone = forwardRef<DropzoneHandle, DropzoneProps>(function Dropz
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         className={cn(
-          'app-focus flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center',
-          'transition-[background-color,border-color,box-shadow] duration-200 ease-app-out disabled:cursor-not-allowed disabled:opacity-50',
+          'app-focus flex w-full flex-col items-center justify-center gap-2 rounded border border-dashed px-4 py-6 text-center',
+          'transition-colors duration-150 ease-app-out disabled:cursor-not-allowed disabled:opacity-50',
           error ? 'border-danger bg-danger/5' : 'border-control bg-surface hover:bg-surface-raised',
-          dragOver && 'border-accent bg-accent-tint shadow-[0_0_0_4px_var(--app-accent-tint)]'
+          dragOver && 'border-fg-muted bg-surface-raised'
         )}
       >
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-tint text-accent">
+        <span className="text-fg-muted">
           <UploadCloud className="h-6 w-6" aria-hidden="true" />
         </span>
-        <span className="text-base font-medium text-fg">{label}</span>
+        <span className="text-sm font-semibold text-fg">{label}</span>
         <span id={hintId} className="text-sm text-fg-muted">
           {hint}
         </span>

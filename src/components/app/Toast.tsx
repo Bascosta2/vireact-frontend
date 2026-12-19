@@ -66,13 +66,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm text-fg shadow-lg shadow-black/40"
+            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded border border-line bg-surface-raised px-4 py-3 text-sm text-fg"
           >
             <span className="flex-1">{t.message}</span>
             {t.actionLabel && (
               <button
                 type="button"
-                className="app-focus rounded-md px-2 py-1 font-semibold text-accent hover:bg-accent-tint"
+                className="app-focus rounded-md px-2 py-1 font-semibold text-fg-muted hover:bg-surface-raised"
                 onClick={() => {
                   t.onAction?.();
                   remove(t.id, false);

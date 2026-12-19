@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 /** A tiny line of the last few values. Decorative: the number above it carries the meaning. */
 export function Sparkline({ values, className }: { values: number[]; className?: string }) {
   const pts = values.filter((v) => Number.isFinite(v));
-  if (pts.length < 2) return <div className={cn('h-10', className)} aria-hidden="true" />;
+  if (pts.length < 3) return <div className={cn('h-10', className)} aria-hidden="true" />;
   const min = Math.min(...pts);
   const max = Math.max(...pts);
   const span = max - min || 1;
@@ -21,7 +21,7 @@ export function Sparkline({ values, className }: { values: number[]; className?:
 }
 
 /**
- * Stripe-style metric: label with help, one big number, the change against the previous period, a small
+ * Strip metric: label with help, one big number, the change against the previous period, a small
  * trend, when it was updated, and where to see more.
  */
 export function MetricCard({
@@ -54,12 +54,12 @@ export function MetricCard({
   const up = (delta ?? 0) > 0;
   const good = delta == null || delta === 0 ? null : up === goodWhenUp;
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4">
-      <p className="flex items-center gap-1 text-sm text-fg-muted">
+    <div className="flex min-w-0 flex-col p-4">
+      <p className="mt-1 flex items-center gap-1 text-xs text-fg-muted">
         {label}
         {term && <InfoTip term={term} label={label.toLowerCase()} />}
       </p>
-      <p className="tabular mt-2 flex flex-wrap items-baseline gap-x-2 text-3xl font-semibold leading-none text-fg">
+      <p className="app-number order-first flex flex-wrap items-baseline gap-x-2 text-fg">
         {value}
         {unit && <span className="text-base font-normal text-fg-muted">{unit}</span>}
         {delta != null && delta !== 0 && (
@@ -73,8 +73,8 @@ export function MetricCard({
         )}
       </p>
       {caption && <p className="mt-1.5 text-xs text-fg-muted">{caption}</p>}
-      {series && <Sparkline values={series} className="mt-3" />}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
+      {series && series.length >= 3 && <Sparkline values={series} className="mt-3" />}
+      {(updated || href) && <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
         <span className="text-fg-subtle">{updated ?? ''}</span>
         {href && (
           <Link to={href} className="app-focus inline-flex items-center gap-1 rounded font-medium text-fg-muted hover:text-fg">
@@ -82,7 +82,7 @@ export function MetricCard({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

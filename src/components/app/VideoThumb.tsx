@@ -4,16 +4,6 @@ import { freshThumbnail } from '@/lib/thumbnail-refresh';
 import { patchVideoSummary } from '@/lib/video-summaries';
 import { cn } from '@/lib/utils';
 
-// Warm, on-brand tiles so videos without a picture still look different from each other.
-const TILES = [
-  'from-[#3a1d12] to-[#1b1412]',
-  'from-[#2a1a33] to-[#141219]',
-  'from-[#13283a] to-[#11161c]',
-  'from-[#1d2e1c] to-[#121812]',
-  'from-[#33261a] to-[#18140f]',
-];
-const tileFor = (id: string) => TILES[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % TILES.length];
-
 export function VideoThumb({
   video,
   className,
@@ -48,7 +38,7 @@ export function VideoThumb({
       {src && !failed ? (
         <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={onError} className="h-full w-full object-cover" />
       ) : (
-        <div className={cn('flex h-full w-full items-center justify-center bg-gradient-to-br text-fg-subtle', tileFor(video._id))} aria-hidden="true">
+        <div className="flex h-full w-full items-center justify-center bg-surface-raised text-fg-muted" aria-hidden="true">
           <Film className={iconClassName} />
         </div>
       )}

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 const ICON: Record<NoticeKind, { Icon: typeof Bell; cls: string }> = {
   finished: { Icon: CheckCircle2, cls: 'text-success' },
   failed: { Icon: AlertCircle, cls: 'text-danger' },
-  'log-views': { Icon: ClipboardPen, cls: 'text-accent' },
+  'log-views': { Icon: ClipboardPen, cls: 'text-fg-muted' },
 };
 
 const ago = (at: number) => {
@@ -25,7 +25,7 @@ const ago = (at: number) => {
 export function NotificationsBell({
   side = 'bottom-end',
   className,
-  buttonClassName = 'relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-fg-muted transition-colors duration-150 hover:bg-white/5 hover:text-fg',
+  buttonClassName = 'relative inline-flex h-9 w-9 items-center justify-center rounded text-fg-muted transition-colors duration-150 hover:bg-white/5 hover:text-fg',
   renderTrigger,
 }: {
   side?: 'bottom-start' | 'bottom-end' | 'right-start' | 'top-start';
@@ -64,7 +64,7 @@ export function NotificationsBell({
         <>
           <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
           {unread > 0 && (
-            <span aria-hidden="true" className="tabular absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-on-brand">
+            <span aria-hidden="true" className="tabular absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-accent px-1 text-xs font-semibold text-on-brand">
               {unread > 9 ? '9+' : unread}
             </span>
           )}
@@ -91,7 +91,7 @@ export function NotificationsBell({
                 const isNew = n.at > seenAt;
                 return (
                   <li key={n.id}>
-                    <Link to={n.href} onClick={close} className="app-focus flex gap-3 rounded-lg px-3 py-2.5 hover:bg-white/5">
+                    <Link to={n.href} onClick={close} className="app-focus flex gap-3 rounded px-3 py-2.5 hover:bg-white/5">
                       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', cls)} aria-hidden="true" />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 text-sm font-medium text-fg">
@@ -99,7 +99,7 @@ export function NotificationsBell({
                           {isNew && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-label="new" />}
                         </span>
                         <span className="mt-0.5 block text-xs text-fg-muted [overflow-wrap:anywhere]">{n.body}</span>
-                        <span className="tabular mt-0.5 block text-[11px] text-fg-subtle">{ago(n.at)}</span>
+                        <span className="tabular mt-0.5 block text-xs text-fg-subtle">{ago(n.at)}</span>
                       </span>
                     </Link>
                   </li>

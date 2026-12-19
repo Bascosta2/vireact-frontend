@@ -28,8 +28,8 @@ export function FeatureChecklist({ selected, onChange, canUsePro, legend = 'Chec
             <li key={f.id}>
               <label
                 className={cn(
-                  'flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 transition-colors duration-100',
-                  selected.includes(f.id) ? 'border-accent/70 bg-accent-tint' : 'border-line bg-surface hover:bg-surface-raised'
+                  'flex min-h-11 cursor-pointer items-start gap-3 rounded border px-3 py-3 transition-colors duration-150',
+                  selected.includes(f.id) ? 'border-fg-muted bg-surface-raised' : 'border-line bg-surface hover:bg-surface-raised'
                 )}
               >
                 <input
@@ -83,7 +83,7 @@ function LockedFeature({ feature }: { feature: AnalysisFeatureUi }) {
         aria-expanded={open}
         aria-controls={popId}
         onClick={() => setOpen((v) => !v)}
-        className="app-focus flex min-h-11 w-full items-start gap-3 rounded-lg border border-line bg-surface px-3 py-3 text-left hover:bg-surface-raised"
+        className="app-focus flex min-h-11 w-full items-start gap-3 rounded border border-line bg-surface px-3 py-3 text-left hover:bg-surface-raised"
       >
         <Lock className="mt-0.5 h-5 w-5 shrink-0 text-fg-subtle" aria-hidden="true" />
         <span className="min-w-0">
@@ -99,12 +99,12 @@ function LockedFeature({ feature }: { feature: AnalysisFeatureUi }) {
           id={popId}
           role="dialog"
           aria-label={`${feature.label} is a Pro check`}
-          className="app-glass absolute left-0 right-0 top-full z-20 mt-2 rounded-xl p-4"
+          className="app-glass absolute left-0 right-0 top-full z-20 mt-2 rounded p-4"
         >
           <p className="text-sm text-fg">{feature.label} is part of Pro.</p>
           <Link
             to="/subscription-plans"
-            className="app-focus app-primary mt-3 inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold"
+            className="app-focus app-primary mt-3 inline-flex h-9 items-center rounded px-3 text-sm font-semibold"
           >
             Upgrade to Pro
           </Link>

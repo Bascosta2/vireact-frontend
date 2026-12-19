@@ -1,5 +1,5 @@
 import { HelpCircle } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 /** Plain-English meanings of the words the app uses, shown next to them so nobody has to leave the page. */
@@ -18,17 +18,29 @@ export type GlossaryTerm = keyof typeof GLOSSARY;
 /** A small "?" that explains a term on hover, focus or tap. */
 export function InfoTip({ term, text, label, className }: { term?: GlossaryTerm; text?: string; label: string; className?: string }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [offset, setOffset] = useState(0);
   const id = useId();
   const content = text ?? (term ? GLOSSARY[term] : '');
+  const show = () => {
+    const rect = trigger.current?.getBoundingClientRect();
+    if (!rect) return;
+    const center = rect.left + rect.width / 2;
+    const width = document.documentElement.clientWidth;
+    const edge = Math.min(128 + 16, width / 2);
+    setOffset(Math.max(edge, Math.min(center, width - edge)) - center);
+    setOpen(true);
+  };
   return (
-    <span className={cn('relative inline-flex align-middle', className)} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <span className={cn('relative inline-flex align-middle', className)} onMouseEnter={show} onMouseLeave={() => setOpen(false)}>
       <button
+        ref={trigger}
         type="button"
         aria-label={`What is ${label}?`}
         aria-describedby={open ? id : undefined}
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        onFocus={() => setOpen(true)}
+        onClick={show}
+        onFocus={show}
         onBlur={() => setOpen(false)}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
         className="app-focus inline-flex h-5 w-5 items-center justify-center rounded-full text-fg-subtle hover:text-fg"
@@ -38,10 +50,9 @@ export function InfoTip({ term, text, label, className }: { term?: GlossaryTerm;
       <span
         id={id}
         role="tooltip"
-        className={cn(
-          'pointer-events-none absolute left-1/2 top-full z-40 mt-2 w-64 -translate-x-1/2 rounded-lg border border-line bg-surface-raised px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-fg shadow-lg shadow-black/40 transition-opacity duration-100',
-          open ? 'opacity-100' : 'opacity-0'
-        )}
+        hidden={!open}
+        style={{ marginLeft: offset }}
+        className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 w-[min(256px,100vw-32px)] -translate-x-1/2 rounded border border-line bg-surface-raised px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal whitespace-normal text-fg"
       >
         {content}
       </span>

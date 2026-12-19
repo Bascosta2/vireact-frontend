@@ -31,8 +31,8 @@ export function PresetPicker({
         <label
           key={opt.id}
           className={cn(
-            'relative flex min-h-11 cursor-pointer flex-col rounded-lg border px-4 py-3 transition-colors duration-100 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--app-accent)]',
-            value === opt.id ? 'border-accent bg-accent-tint' : 'border-line bg-surface hover:bg-surface-raised'
+            'relative flex min-h-11 cursor-pointer flex-col rounded px-3 py-2 transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--app-accent)]',
+            value === opt.id ? 'bg-surface-raised' : 'bg-surface hover:bg-surface-raised'
           )}
         >
           <input
@@ -48,10 +48,10 @@ export function PresetPicker({
               aria-hidden="true"
               className={cn(
                 'inline-flex h-4 w-4 items-center justify-center rounded-full border-2',
-                value === opt.id ? 'border-accent' : 'border-control'
+                value === opt.id ? 'border-fg-muted' : 'border-control'
               )}
             >
-              {value === opt.id && <span className="h-2 w-2 rounded-full bg-accent" />}
+              {value === opt.id && <span className="h-2 w-2 rounded-full bg-fg" />}
             </span>
             {opt.label}
           </span>

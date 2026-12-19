@@ -53,7 +53,7 @@ export function MoreActionsMenu({ items, label = 'More actions' }: { items: Menu
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="app-focus inline-flex h-11 w-11 items-center justify-center rounded-lg text-fg-muted hover:bg-white/5 hover:text-fg"
+        className="app-focus inline-flex h-11 w-11 items-center justify-center rounded text-fg-muted hover:bg-white/5 hover:text-fg"
       >
         <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -62,7 +62,7 @@ export function MoreActionsMenu({ items, label = 'More actions' }: { items: Menu
           id={menuId}
           role="menu"
           onKeyDown={onMenuKey}
-          className="app-glass absolute bottom-full right-0 z-30 mb-2 min-w-[180px] rounded-xl p-1"
+          className="app-glass absolute bottom-full right-0 z-30 mb-2 min-w-[180px] rounded p-1"
         >
           {enabled.map((item, i) => (
             <button
@@ -78,7 +78,7 @@ export function MoreActionsMenu({ items, label = 'More actions' }: { items: Menu
                 item.onSelect();
               }}
               className={cn(
-                'app-focus flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm',
+                'app-focus flex h-11 w-full items-center gap-2 rounded px-3 text-left text-sm',
                 item.danger ? 'text-danger hover:bg-danger/10' : 'text-fg hover:bg-white/5'
               )}
             >
