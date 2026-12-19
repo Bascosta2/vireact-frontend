@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, CalendarClock, Check, Download, Loader2, Trash2, Wand2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CalendarClock, Check, Download, Loader2, Trash2 } from 'lucide-react';
 import { useAccountsAccess } from '@/lib/accounts-access';
 import UserPage from '@/components/Layout/UserPage';
 import { Button, ButtonLink } from '@/components/app/Button';
 import { Skeleton } from '@/components/app/Skeleton';
 import { track } from '@/lib/analytics';
-import { cn } from '@/lib/utils';
 import { apiErrorCode, apiErrorMessage } from '@/api/analytics';
 import {
   deleteEditProject,
@@ -26,6 +25,7 @@ import {
 } from '@/api/editor';
 import { FootageDisclaimer } from './Disclaimer';
 import Preview from './Preview';
+import { projectTitle } from './projectTitle';
 import ReviewPanel from './ReviewPanel';
 import ShotsCard, { shotsBusy } from './ShotsCard';
 import StoryboardChooser from './StoryboardChooser';
@@ -47,29 +47,22 @@ function ProcessingSteps({ project }: { project: EditProjectDetail }) {
   const steps = story ? STORY_STEPS : STEPS;
   const current = story ? (project.stage === 'writing storyboards' ? 1 : 0) : stepFor(project.stage);
   return (
-    <div className="mx-auto max-w-lg rounded-xl border border-line bg-surface p-6" aria-live="polite">
-      <h1 className="text-lg font-semibold text-fg">{story ? 'Writing storyboards for your idea' : `Editing “${project.title}”`}</h1>
+    <div className="app-panel mx-auto max-w-lg p-4" aria-live="polite">
+      <h1 className="app-title">{story ? 'Writing storyboards for your idea' : `Editing “${projectTitle(project)}”`}</h1>
       <p className="mt-1 text-sm text-fg-muted">
         {story ? 'This takes about half a minute. You will pick one of three storyboards next.' : 'This takes about a minute or two. You can leave this page; your edit keeps going.'}
       </p>
-      <ol className="mt-5 space-y-3">
+      <ol className="mt-4 divide-y divide-line">
         {steps.map((label, i) => (
-          <li key={label} className="flex items-center gap-3 text-sm">
-            <span
-              className={cn(
-                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border',
-                i < current ? 'border-success/40 bg-success/10 text-success' : i === current ? 'border-accent text-accent' : 'border-line text-fg-subtle'
-              )}
-            >
-              {i < current ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i === current ? <Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" /> : i + 1}
-            </span>
+          <li key={label} className="flex items-center justify-between gap-3 py-2 text-sm" aria-current={i === current ? 'step' : undefined}>
             <span className={i <= current ? 'text-fg' : 'text-fg-subtle'}>{label}</span>
-            {i === current && <span className="sr-only">(in progress)</span>}
+            {i < current && <Check aria-label="Complete" className="text-fg-muted" />}
+            {i === current && <Loader2 aria-label="In progress" className="motion-safe:animate-spin" />}
           </li>
         ))}
       </ol>
-      <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-canvas">
-        <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${Math.max(5, project.progress)}%` }} />
+      <div className="mt-4 h-1 overflow-hidden bg-surface-raised" role="progressbar" aria-label="Edit progress" aria-valuenow={project.progress}>
+        <div className="h-full bg-fg-muted" style={{ width: `${Math.max(5, project.progress)}%` }} />
       </div>
       {!story && (
         <div className="mt-5">
@@ -91,8 +84,8 @@ function SubjectMismatchNotice({ storyboard }: { storyboard: NonNullable<EditPro
   const subjectNames = (storyboard.subjects ?? []).filter((s) => s.role === 'protagonist' || s.role === 'supporting').slice(0, 3).map((s) => s.name);
   const list = subjectNames.length ? subjectNames.join(', ') : 'your story';
   return (
-    <div className="mb-5 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning" role="status">
-      <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
+    <div className="mb-4 flex items-start gap-2 text-sm text-fg-muted" role="status">
+      <AlertTriangle className="mt-0.5 text-warning" aria-hidden="true" />
       <p>
         We turned the style&rsquo;s painted scene off because this story is about <span className="font-semibold">{list}</span>, which the fixed painted scene cannot depict. The style&rsquo;s atmosphere (colour, light, texture) still plays, and the subject is carried by the on-screen graphics. You can turn the painted scene back on in the Style tab.
       </p>
@@ -105,7 +98,7 @@ function SubjectImagesNotice({ storyboard }: { storyboard: NonNullable<EditProje
   if (!imgs?.enabled) return null;
   if (imgs.pending) {
     return (
-      <div className="mb-5 flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-3 text-sm text-fg-muted" role="status">
+      <div className="mb-4 flex items-start gap-2 text-sm text-fg-muted" role="status">
         <Loader2 className="mt-0.5 h-4 w-4 flex-none animate-spin" aria-hidden="true" />
         <p>Rendering your subject imagery… This usually takes under two minutes. Preview stays available while it finishes.</p>
       </div>
@@ -114,7 +107,7 @@ function SubjectImagesNotice({ storyboard }: { storyboard: NonNullable<EditProje
   const ready = (imgs.subjects ?? []).filter((s) => s.assetReady).length;
   if (!ready) return null;
   return (
-    <div className="mb-5 rounded-xl border border-line bg-surface-2 p-3 text-sm text-fg-muted" role="status">
+    <div className="mb-4 text-sm text-fg-muted" role="status">
       Subject imagery ready for {ready} {ready === 1 ? 'character' : 'characters'}. Re-export to bake them into the download.
     </div>
   );
@@ -127,12 +120,12 @@ function VisualQaCard({
   project: EditProjectDetail;
   onUpdated: () => void;
 }) {
+  const [busyIdx, setBusyIdx] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const qa = project.storyboard?.visualQa;
   if (!qa?.scenes?.length) return null;
   const mismatches = qa.scenes.filter((s) => s.possibleMismatch);
   if (!mismatches.length) return null;
-  const [busyIdx, setBusyIdx] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const regen = async (sceneIdx: number) => {
     setBusyIdx(sceneIdx);
     setError(null);
@@ -146,17 +139,17 @@ function VisualQaCard({
     }
   };
   return (
-    <div className="mb-5 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning" role="status">
+    <div className="app-panel mb-4 p-4 text-sm" role="status">
       <div className="mb-2 flex items-center gap-2 font-semibold">
-        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+        <AlertTriangle className="text-warning" aria-hidden="true" />
         Visual QA found possible mismatches
       </div>
-      <p className="mb-3 text-warning/90">Overall score {(qa.overallScore * 100).toFixed(0)}%. These scenes may not show the declared subject clearly — regenerate just that scene if it looks wrong.</p>
-      <ul className="space-y-2">
+      <p className="mb-3 text-fg-muted">Overall score {(qa.overallScore * 100).toFixed(0)}%. These scenes may not show the declared subject clearly — regenerate just that scene if it looks wrong.</p>
+      <ul className="divide-y divide-line">
         {mismatches.map((s) => (
-          <li key={s.sceneIdx} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/20 bg-surface/40 px-3 py-2">
+          <li key={s.sceneIdx} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <span className="text-fg">Scene {s.sceneIdx + 1}{s.note ? ` — ${s.note.slice(0, 120)}` : ''}</span>
-            <Button type="button" size="sm" disabled={busyIdx === s.sceneIdx} onClick={() => regen(s.sceneIdx)}>
+            <Button type="button" variant="secondary" disabled={busyIdx === s.sceneIdx} onClick={() => regen(s.sceneIdx)}>
               {busyIdx === s.sceneIdx ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Regenerate scene
             </Button>
@@ -250,8 +243,8 @@ function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; 
   };
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
-      <h2 className="text-base font-semibold text-fg">Export</h2>
+    <div className="app-panel p-4">
+      <h2>Export</h2>
       {!renderAvailable ? (
         <p className="mt-1 text-sm text-fg-muted">Export is being set up. Your edit is saved, so you can export it as soon as it&rsquo;s ready.</p>
       ) : waitingForShots ? (
@@ -262,20 +255,20 @@ function ExportCard({ project, renderAvailable }: { project: EditProjectDetail; 
       ) : render?.status === 'rendering' ? (
         <div className="mt-2" aria-live="polite">
           <p className="tabular text-sm text-fg-muted">Rendering your MP4… {render.progress}%</p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-canvas">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${Math.max(4, render.progress)}%` }} />
+          <div className="mt-2 h-1 overflow-hidden bg-surface-raised">
+            <div className="h-full bg-fg-muted" style={{ width: `${Math.max(4, render.progress)}%` }} />
           </div>
         </div>
       ) : render?.status === 'done' ? (
         <div className="mt-3 space-y-2">
           {stale && (
-            <p role="status" className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+            <p role="status" className="text-xs text-warning">
               Your edits changed since this export (e.g. a new animation style). Re-export to include them in the MP4.
             </p>
           )}
           <div className="flex flex-wrap gap-2">
             {stale ? (
-              <Button onClick={() => void exportNow()} disabled={busy}>
+              <Button className="h-auto min-h-8 whitespace-normal" onClick={() => void exportNow()} disabled={busy}>
                 {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
                 Re-export with your latest changes
               </Button>
@@ -422,14 +415,14 @@ export default function EditProjectPage() {
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <Link to={base} className="app-focus inline-flex items-center gap-1 rounded text-sm text-fg-muted hover:text-fg">
+      <div className="min-w-0 py-6 [overflow-wrap:anywhere]">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <Link to={base} className="app-focus inline-flex h-8 items-center gap-1 rounded text-sm text-fg-muted hover:text-fg">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             All edits
           </Link>
           {project && !working && (
-            <Button variant="ghost" size="sm" onClick={() => void onDelete()}>
+            <Button variant="ghost" onClick={() => void onDelete()}>
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Delete
             </Button>
@@ -437,14 +430,14 @@ export default function EditProjectPage() {
         </div>
 
         {error && (
-          <p role="alert" className="mb-4 rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
+          <p role="alert" className="mb-4 text-sm text-danger">
             {error}
           </p>
         )}
 
         {!project ? (
           !error && (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[min(36%,360px)_minmax(0,1fr)]">
               <Skeleton className="aspect-[9/16] w-full max-w-[360px]" />
               <Skeleton className="h-96" />
             </div>
@@ -462,39 +455,38 @@ export default function EditProjectPage() {
             onRegenerated={load}
           />
         ) : project.status === 'failed' ? (
-          <div className="mx-auto max-w-lg rounded-xl border border-line bg-surface p-6 text-center">
-            <h1 className="text-lg font-semibold text-fg">This edit didn&rsquo;t finish</h1>
+          <div className="app-panel mx-auto max-w-lg p-4">
+            <h1 className="app-title">This edit didn&rsquo;t finish</h1>
             <p className="mt-1 text-sm text-fg-muted">{project.error ?? 'Something went wrong. This did not use up an edit.'}</p>
             <ButtonLink to={base} className="mt-4">
-              <Wand2 className="h-4 w-4" aria-hidden="true" />
               Start a new edit
             </ButtonLink>
           </div>
         ) : project.plan && props && (project.proxyUrl || project.kind === 'storyboard') ? (
           <>
             <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-              <h1 className="truncate text-xl font-semibold text-fg">{project.title}</h1>
+              <h1 className="app-title min-w-0 max-w-full truncate">{projectTitle(project)}</h1>
               <span className="text-xs text-fg-subtle" aria-live="polite">
                 {saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'All changes saved'}
               </span>
             </div>
-            {project.error && <p className="mb-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning">{project.error}</p>}
+            {project.error && <p className="mb-4 text-sm text-warning">{project.error}</p>}
             {project.storyboard?.autoDisabledScene && (
               <SubjectMismatchNotice storyboard={project.storyboard} />
             )}
             {project.storyboard && <SubjectImagesNotice storyboard={project.storyboard} />}
             {project.storyboard?.visualQa && <VisualQaCard project={project} onUpdated={load} />}
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
-              <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[min(36%,360px)_minmax(0,1fr)]">
+              <div className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:self-start">
                 <Preview props={props} proxyUrl={project.proxyUrl} originalSec={project.source?.durationSec ?? null} />
                 <ExportCard project={project} renderAvailable={renderAvailable} />
                 {project.kind !== 'storyboard' && <FootageDisclaimer compact withShots={Boolean(project.shots)} />}
               </div>
               <div className="min-w-0 space-y-4">
-              {project.shots && <ShotsCard project={project} edits={edits} onEdit={onEdit} onChanged={() => void load()} />}
-              <div className="min-w-0 rounded-xl border border-line bg-surface p-4">
-                <ReviewPanel project={project} props={props} edits={edits} onEdit={onEdit} onEditText={onEditText} onRegenerate={onRegenerate} />
-              </div>
+                {project.shots && <ShotsCard project={project} edits={edits} onEdit={onEdit} onChanged={() => void load()} />}
+                <div className="app-panel min-w-0 p-4">
+                  <ReviewPanel project={project} props={props} edits={edits} onEdit={onEdit} onEditText={onEditText} onRegenerate={onRegenerate} />
+                </div>
               </div>
             </div>
           </>

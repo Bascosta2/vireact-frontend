@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/app/Button';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -30,7 +30,7 @@ export function StoryForm({ skill }: { skill: EditingSkill }) {
   const tooShort = prompt.trim().length < MIN;
 
   if (skill.kind !== 'animation') {
-    return <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">Story mode animates in one of the styles. Pick any style from the library above to animate your idea.</p>;
+    return <p className="app-panel p-4 text-sm text-fg-muted">Story mode animates in one of the styles. Pick any style from the library above to animate your idea.</p>;
   }
 
   const submit = async () => {
@@ -49,14 +49,14 @@ export function StoryForm({ skill }: { skill: EditingSkill }) {
 
   return (
     <form
-      className="space-y-4 rounded-xl border border-line bg-surface p-5"
+      className="app-panel space-y-4 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
       <label className="block">
-        <span className="text-sm font-medium text-fg">Describe your video</span>
+        <span className="app-label">Describe your video</span>
         <span className="mt-0.5 block text-xs text-fg-muted">What happens, who it&rsquo;s for, and how it should feel. Vireact writes three storyboards for you to choose from, then animates the one you confirm in {skill.name}.</span>
         <textarea
           value={prompt}
@@ -64,21 +64,21 @@ export function StoryForm({ skill }: { skill: EditingSkill }) {
           rows={5}
           maxLength={MAX}
           placeholder={EXAMPLES[0]}
-          className="app-focus mt-2 w-full resize-y rounded-lg border border-line bg-canvas p-3 text-sm text-fg placeholder:text-fg-subtle"
+          className="app-input mt-2 w-full resize-y"
         />
-        <span className="tabular mt-1 block text-right text-[11px] text-fg-subtle">
+        <span className="tabular mt-1 block text-right text-xs text-fg-subtle">
           {prompt.length} / {MAX}
         </span>
       </label>
-      <div className="flex flex-wrap gap-2" aria-label="Ideas to try">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Ideas to try">
         {EXAMPLES.map((ex) => (
-          <button key={ex} type="button" onClick={() => setPrompt(ex)} className="app-focus rounded-full border border-line px-3 py-1 text-left text-xs text-fg-muted hover:bg-surface-raised">
+          <button key={ex} type="button" onClick={() => setPrompt(ex)} className="app-focus app-quiet min-h-8 px-3 py-1 text-left text-xs text-fg-muted">
             {ex.length > 60 ? `${ex.slice(0, 58)}…` : ex}
           </button>
         ))}
       </div>
       <fieldset>
-        <legend className="text-sm font-medium text-fg">Length</legend>
+        <legend className="app-label">Length</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {STORY_LENGTHS.map((len) => (
             <button
@@ -86,7 +86,7 @@ export function StoryForm({ skill }: { skill: EditingSkill }) {
               type="button"
               aria-pressed={lengthSec === len}
               onClick={() => setLengthSec(len)}
-              className={cn('app-focus rounded-full border px-3 py-1.5 text-sm', lengthSec === len ? 'border-accent bg-accent-tint text-fg' : 'border-line text-fg-muted hover:bg-surface-raised')}
+              className={cn('app-focus h-8 rounded px-3 text-sm', lengthSec === len ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:text-fg')}
             >
               about {len}s
             </button>
@@ -94,12 +94,12 @@ export function StoryForm({ skill }: { skill: EditingSkill }) {
         </div>
       </fieldset>
       {error && (
-        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
       <Button type="submit" disabled={tooShort || busy}>
-        {busy ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
+        {busy && <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />}
         Write 3 storyboards
       </Button>
       <p className="text-xs text-fg-subtle">Choosing a storyboard uses one edit. Writing them and asking for new ones is free.</p>

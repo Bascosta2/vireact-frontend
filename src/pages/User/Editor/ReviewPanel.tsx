@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { BookOpen, Film, Flame, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Tabs, type TabDef } from '@/components/app/Tabs';
 import { Button } from '@/components/app/Button';
 import { Select } from '@/components/app/Select';
@@ -10,7 +10,7 @@ import type { StyleCategory } from '@/remotion/styles/covers';
 import { isStyleId, type StyleId } from '@/remotion/styles/ids';
 import type { EditProjectDetail, Edits, Evidence, PreviewProps } from '@/api/editor';
 import { ANIMATION_STYLES, skillById } from '../Skills/catalog';
-import { ShowcaseThumbnail } from '../Skills/ShowcasePlayer';
+import { StyleTile } from '../Skills/ShowcasePlayer';
 
 type PanelTab = 'style' | 'changes' | 'captions' | 'hook' | 'sound' | 'ask';
 const TABS: TabDef<PanelTab>[] = [
@@ -29,10 +29,10 @@ const STORY_TABS: TabDef<PanelTab>[] = STYLE_TABS.filter((t) => t.id !== 'change
 const activeStyle = (project: Pick<EditProjectDetail, 'skill'>, edits: Edits): StyleId | null =>
   isStyleId(project.skill) ? (isStyleId(edits.animationStyle) ? edits.animationStyle : project.skill) : null;
 
-const EVIDENCE: Record<Evidence, { label: string; icon: typeof BookOpen }> = {
-  knowledge: { label: 'Vireact playbook', icon: BookOpen },
-  viral_example: { label: 'Viral examples', icon: Flame },
-  footage: { label: 'Your footage', icon: Film },
+const EVIDENCE: Record<Evidence, string> = {
+  knowledge: 'Vireact playbook',
+  viral_example: 'Viral examples',
+  footage: 'Your footage',
 };
 
 /** Every look shows 2 to 3 words at a time in the middle of the screen; none follows the spoken word. */
@@ -52,14 +52,14 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="app-focus flex w-full items-start justify-between gap-3 rounded-lg px-1 py-2 text-left hover:bg-white/[0.03]"
+      className="app-focus flex min-h-8 w-full items-center justify-between gap-3 rounded px-1 py-2 text-left hover:bg-surface-raised"
     >
       <span className="min-w-0">
         <span className="block text-sm text-fg">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-fg-muted">{description}</span>}
       </span>
-      <span aria-hidden="true" className={cn('relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors', checked ? 'bg-accent' : 'bg-white/15')}>
-        <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform', checked ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+      <span aria-hidden="true" className={cn('relative h-5 w-9 shrink-0 rounded-full', checked ? 'bg-fg' : 'bg-control')}>
+        <span className={cn('absolute left-0 top-0.5 h-4 w-4 rounded-full transition-transform', checked ? 'translate-x-[18px] bg-canvas' : 'translate-x-0.5 bg-fg-muted')} />
       </span>
     </button>
   );
@@ -84,20 +84,16 @@ function ChangesTab({ project, edits, onEdit }: { project: EditProjectDetail; ed
         <p className="text-sm text-fg">{plan.summary}</p>
         {plan.expectedEffect && <p className="mt-2 text-sm text-fg-muted">{plan.expectedEffect}</p>}
       </div>
-      <ul className="space-y-3">
-        {plan.changes.map((c, k) => {
-          const ev = EVIDENCE[c.evidence] ?? EVIDENCE.footage;
-          return (
-            <li key={k} className="rounded-lg border border-line p-3">
+      <ul className="divide-y divide-line border-y border-line">
+        {plan.changes.map((c, k) => (
+          <li key={k} className="py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium text-fg">{c.label}</p>
-              <p className="mt-1 text-sm text-fg-muted">{c.why}</p>
-              <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] text-fg-muted">
-                <ev.icon className="h-3 w-3" aria-hidden="true" />
-                {ev.label}
-              </span>
-            </li>
-          );
-        })}
+              <span className="app-badge bg-surface-raised text-fg-muted">{EVIDENCE[c.evidence] ?? EVIDENCE.footage}</span>
+            </div>
+            <p className="mt-1 text-sm text-fg-muted">{c.why}</p>
+          </li>
+        ))}
       </ul>
 
       <div>
@@ -145,7 +141,7 @@ function ChangesTab({ project, edits, onEdit }: { project: EditProjectDetail; ed
         <div>
           <h3 className="app-label mb-1">Pauses and filler removed</h3>
           <p className="tabular mb-2 text-xs text-fg-muted">{project.candidates.length} cuts, {removedSec.toFixed(1)}s in total. Turn one off to put it back.</p>
-          <ul className="max-h-64 space-y-1 overflow-y-auto pr-1">
+          <ul className="max-h-64 divide-y divide-line overflow-y-auto p-1">
             {project.candidates.map((c) => (
               <li key={c.id}>
                 <Toggle
@@ -207,14 +203,14 @@ function StyleTab({ project, edits, onEdit }: { project: EditProjectDetail; edit
           }
         />
       )}
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Style categories">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Style categories">
         {STYLE_GROUPS.map((g) => (
           <button
             key={g.id}
             type="button"
             aria-pressed={group === g.id}
             onClick={() => setGroup(g.id)}
-            className={cn('app-focus rounded-full border px-2.5 py-1 text-xs', group === g.id ? 'border-accent bg-accent-tint text-fg' : 'border-line text-fg-muted hover:bg-white/[0.03]')}
+            className={cn('app-focus h-8 rounded px-2.5 text-sm', group === g.id ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:text-fg')}
           >
             {g.title}
           </button>
@@ -223,28 +219,24 @@ function StyleTab({ project, edits, onEdit }: { project: EditProjectDetail; edit
       {STYLE_GROUPS.filter((g) => g.id === group).map((g) => (
         <div key={g.id}>
           <h3 className="app-label mb-2">{g.title}</h3>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-5">
             {ANIMATION_STYLES.filter((s) => s.category === g.id || s.tags.includes(g.id)).map((s) => (
-              <button
+              <StyleTile
                 key={s.id}
-                type="button"
-                aria-pressed={current === s.id}
-                onClick={() => {
+                skill={s}
+                selected={current === s.id}
+                onSelect={() => {
                   if (current === s.id) return;
                   track('edit_style_switched', { project_id: project.id, from: current, to: s.id });
                   onEdit({ animationStyle: s.id as StyleId });
                 }}
-                className={cn('app-focus flex flex-col gap-1.5 rounded-lg border p-1.5 text-left', current === s.id ? 'border-accent bg-accent-tint' : 'border-line hover:bg-white/[0.03]')}
-              >
-                <ShowcaseThumbnail showcase={s.hero} className="w-full" />
-                <span className="px-0.5 text-xs font-medium text-fg">{s.name}</span>
-              </button>
+              />
             ))}
           </div>
         </div>
       ))}
       {info && (
-        <div className="rounded-lg border border-line p-3">
+        <div className="border-t border-line pt-3">
           <p className="text-sm font-medium text-fg">{info.name}</p>
           <p className="mt-1 text-xs text-fg-muted">{info.tagline}</p>
         </div>
@@ -265,22 +257,22 @@ function CaptionsTab({ props, edits, onEdit, onEditText }: { props: PreviewProps
       {!edits.captionsOff && (
         <>
           {skillLook ? (
-            <p className="rounded-lg border border-line p-3 text-xs text-fg-muted">Captions follow the Remotion Reel style: outlined, lowercase, 1 to 3 words, gone the moment you stop speaking.</p>
+            <p className="text-sm text-fg-muted">Captions follow the Remotion Reel style: outlined, lowercase, 1 to 3 words, gone the moment you stop speaking.</p>
           ) : styleName ? (
-            <p className="rounded-lg border border-line p-3 text-xs text-fg-muted">Captions are drawn in the {styleName} style. Change the style on the Style tab.</p>
+            <p className="text-sm text-fg-muted">Captions are drawn in the {styleName} style. Change the style on the Style tab.</p>
           ) : (
           <fieldset>
             <legend className="app-label mb-2">Style</legend>
-            <div className="grid gap-2">
+            <div className="grid gap-1">
               {PRESETS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   aria-pressed={preset === p.id}
                   onClick={() => onEdit({ captionPreset: p.id })}
-                  className={cn('app-focus rounded-lg border p-3 text-left', preset === p.id ? 'border-accent bg-accent-tint' : 'border-line hover:bg-white/[0.03]')}
+                  className={cn('app-focus rounded px-3 py-2 text-left', preset === p.id ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:bg-canvas')}
                 >
-                  <span className="block text-sm font-medium text-fg">{p.label}</span>
+                  <span className="block text-sm font-medium">{p.label}</span>
                   <span className="block text-xs text-fg-muted">{p.hint}</span>
                 </button>
               ))}
@@ -290,7 +282,7 @@ function CaptionsTab({ props, edits, onEdit, onEditText }: { props: PreviewProps
           <div>
             <h3 className="app-label mb-2">Fix words</h3>
             <p className="mb-2 text-xs text-fg-muted">Change a word if the transcript got it wrong. Highlighted words are emphasized.</p>
-            <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+            <div className="max-h-72 space-y-2 overflow-y-auto p-1">
               {pages.map((page, k) => (
                 <div key={k} className="flex flex-wrap gap-1.5">
                   {page.words.map((w) => (
@@ -301,7 +293,7 @@ function CaptionsTab({ props, edits, onEdit, onEditText }: { props: PreviewProps
                       maxLength={40}
                       size={Math.max(2, w.text.length)}
                       onBlur={(e) => e.target.value.trim() !== w.text && onEditText(w.i, e.target.value)}
-                      className={cn('app-focus rounded-md border border-line bg-canvas px-1.5 py-1 text-sm', w.emphasis ? 'text-[#FFD43B]' : 'text-fg')}
+                      className={cn('app-input min-w-0 max-w-full px-1.5', w.emphasis && 'font-semibold text-warning')}
                     />
                   ))}
                 </div>
@@ -329,7 +321,7 @@ function HookTab({ project, edits, onEdit }: { project: EditProjectDetail; edits
   const [text, setText] = useState(edits.hookText ?? plan.hookOverlay.text);
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-line p-3">
+      <div>
         <p className="app-label">How the edit opens</p>
         <p className="mt-1 text-sm text-fg">{plan.hookStrategy}</p>
       </div>
@@ -337,14 +329,14 @@ function HookTab({ project, edits, onEdit }: { project: EditProjectDetail; edits
         <>
           <Toggle checked={!edits.hookOverlayOff} onChange={(v) => onEdit({ hookOverlayOff: !v })} label="Text over the first seconds" />
           {!edits.hookOverlayOff && (
-            <label className="block text-xs text-fg-muted">
+            <label className="app-label block">
               Hook text <span className="text-fg-subtle">(up to 60 characters)</span>
               <input
                 value={text}
                 maxLength={60}
                 onChange={(e) => setText(e.target.value)}
                 onBlur={() => text.trim() && text !== (edits.hookText ?? plan.hookOverlay.text) && onEdit({ hookText: text.trim() })}
-                className="app-focus mt-1 h-10 w-full rounded-lg border border-line bg-canvas px-3 text-base text-fg md:text-sm"
+                className="app-input mt-1 w-full"
               />
               {lineBreaks && <span className="mt-1 block text-fg-subtle">Put a slash where the second line starts, like: How to start / if you&rsquo;re shy</span>}
             </label>
@@ -352,16 +344,16 @@ function HookTab({ project, edits, onEdit }: { project: EditProjectDetail; edits
           {skillHook && !edits.hookOverlayOff && (
             <fieldset>
               <legend className="app-label mb-2">Hook style</legend>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-1 sm:grid-cols-3">
                 {HOOK_STYLES.map((h) => (
                   <button
                     key={h.id}
                     type="button"
                     aria-pressed={variant === h.id}
                     onClick={() => onEdit({ hookVariant: h.id })}
-                    className={cn('app-focus rounded-lg border p-3 text-left', variant === h.id ? 'border-accent bg-accent-tint' : 'border-line hover:bg-white/[0.03]')}
+                    className={cn('app-focus rounded px-3 py-2 text-left', variant === h.id ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:bg-canvas')}
                   >
-                    <span className="block text-sm font-medium text-fg">{h.label}</span>
+                    <span className="block text-sm font-medium">{h.label}</span>
                     <span className="block text-xs text-fg-muted">{h.hint}</span>
                   </button>
                 ))}
@@ -391,7 +383,7 @@ function SoundTab({ project, props, edits, onEdit }: { project: EditProjectDetai
         <p className="text-sm text-fg-muted">No music tracks are available yet.</p>
       )}
       {current && (
-        <label className="block text-xs text-fg-muted">
+        <label className="app-label block">
           Music volume
           <input
             type="range"
@@ -402,7 +394,7 @@ function SoundTab({ project, props, edits, onEdit }: { project: EditProjectDetai
             onChange={(e) => setVolume(Number(e.target.value))}
             onPointerUp={() => onEdit({ musicVolume: volume })}
             onKeyUp={() => onEdit({ musicVolume: volume })}
-            className="mt-2 w-full accent-[var(--app-accent)]"
+            className="mt-2 h-8 w-full accent-fg"
           />
         </label>
       )}
@@ -437,10 +429,11 @@ function AskTab({ project, onRegenerate }: { project: EditProjectDetail; onRegen
         maxLength={500}
         rows={4}
         placeholder="e.g. Keep the intro about my background, and use calmer captions"
-        className="app-focus w-full rounded-lg border border-line bg-canvas p-3 text-base text-fg placeholder:text-fg-subtle md:text-sm"
+        aria-label="Changes to request"
+        className="app-input w-full"
       />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={busy || left === 0 || note.trim().length < 3}>
+        <Button type="submit" variant="secondary" disabled={busy || left === 0 || note.trim().length < 3}>
           {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
           Redo the edit
         </Button>
@@ -469,7 +462,7 @@ export default function ReviewPanel({
   const [tab, setTab] = useState<PanelTab>(styled ? 'style' : 'changes');
   return (
     <Tabs tabs={project.kind === 'storyboard' ? STORY_TABS : styled ? STYLE_TABS : TABS} value={tab} onChange={setTab} label="Edit settings">
-      <div className="pt-2">
+      <div>
         {tab === 'style' && styled && <StyleTab project={project} edits={edits} onEdit={onEdit} />}
         {tab === 'changes' && <ChangesTab project={project} edits={edits} onEdit={onEdit} />}
         {tab === 'captions' && <CaptionsTab props={props} edits={edits} onEdit={onEdit} onEditText={onEditText} />}

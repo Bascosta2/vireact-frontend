@@ -19,21 +19,21 @@ export default function Preview({ props, proxyUrl, originalSec }: { props: Previ
 
   return (
     <div className="w-full">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         {story ? (
           <p className="tabular text-xs text-fg-muted">
             Animated story · <span className="font-semibold text-fg">{formatDuration(editedSec)}</span>
           </p>
         ) : (
         <>
-        <div className="inline-flex rounded-lg border border-line p-0.5" role="group" aria-label="Preview">
+        <div className="inline-flex gap-1" role="group" aria-label="Preview">
           {(['edit', 'original'] as const).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={cn('app-focus rounded-md px-3 py-1.5 text-sm', view === v ? 'bg-accent-tint text-fg' : 'text-fg-muted hover:text-fg')}
+              className={cn('app-focus h-8 rounded px-3 text-sm font-medium', view === v ? 'bg-surface-raised text-fg' : 'text-fg-muted hover:text-fg')}
             >
               {v === 'edit' ? 'Edited' : 'Original'}
             </button>
@@ -45,7 +45,7 @@ export default function Preview({ props, proxyUrl, originalSec }: { props: Previ
         </>
         )}
       </div>
-      <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-xl border border-line bg-black">
+      <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded bg-surface">
         {view === 'edit' || !proxyUrl ? (
           <Player
             component={EditComposition}
@@ -63,7 +63,7 @@ export default function Preview({ props, proxyUrl, originalSec }: { props: Previ
             style={{ width: '100%', aspectRatio: `${props.width} / ${props.height}` }}
           />
         ) : (
-          <video src={proxyUrl} controls playsInline preload="metadata" className="aspect-[9/16] w-full bg-black object-contain">
+          <video src={proxyUrl} controls playsInline preload="metadata" className="aspect-[9/16] w-full bg-surface object-contain">
             <track kind="captions" />
           </video>
         )}

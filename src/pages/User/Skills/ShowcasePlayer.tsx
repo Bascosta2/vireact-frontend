@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { Film } from 'lucide-react';
 import { Player, Thumbnail } from '@remotion/player';
 import { RemotionReelShowcase, SHOWCASE_FPS, SHOWCASE_FRAMES, SHOWCASE_STILL } from '@/remotion/skills/remotion-reel/Showcase';
 import { StyleShowcase } from '@/remotion/styles/Showcase';
 import { cn } from '@/lib/utils';
-import type { Showcase } from './catalog';
+import type { EditingSkill, Showcase } from './catalog';
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -19,7 +20,7 @@ export function ShowcasePlayer({ showcase, label, className }: { showcase: Showc
   const [reduced, setReduced] = useState(false);
   useEffect(() => setReduced(prefersReducedMotion()), []);
   return (
-    <div className={cn('overflow-hidden rounded-xl border border-line bg-black', className)} role="img" aria-label={label}>
+    <div className={cn('overflow-hidden rounded bg-surface-raised', className)} role="group" aria-label={label}>
       <Player
         component={ShowcaseClip}
         inputProps={{ showcase }}
@@ -36,15 +37,20 @@ export function ShowcasePlayer({ showcase, label, className }: { showcase: Showc
 }
 
 /**
- * A still of a showcase for the library cards. Styles use their pre-rendered cover image
+ * A still of a showcase for the library. Styles use their pre-rendered cover image
  * (public/skill-covers/<id>.jpg, rendered from the same showcase), lazy-loaded, so a library of 130 cards
  * costs no rendering; the editing skills draw one frame over a still of the demo clip.
  */
 export function ShowcaseThumbnail({ showcase, className }: { showcase: Showcase; className?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
   return (
-    <div className={cn('overflow-hidden rounded-lg border border-line bg-black', className)} aria-hidden="true">
+    <div className={cn('aspect-[9/16] overflow-hidden rounded bg-surface-raised', className)} aria-hidden="true">
       {showcase.kind === 'style' ? (
-        <img src={`/skill-covers/${showcase.id}.jpg`} alt="" loading="lazy" decoding="async" width={360} height={640} className="block h-auto w-full" style={{ aspectRatio: '9 / 16' }} />
+        failed === showcase.id ? (
+          <span className="grid h-full place-items-center text-fg-muted"><Film /></span>
+        ) : (
+          <img src={`/skill-covers/${showcase.id}.jpg`} onError={() => setFailed(showcase.id)} alt="" loading="lazy" decoding="async" width={360} height={640} className="block h-full w-full object-cover" />
+        )
       ) : (
         <Thumbnail
           component={ShowcaseClip}
@@ -55,5 +61,21 @@ export function ShowcaseThumbnail({ showcase, className }: { showcase: Showcase;
         />
       )}
     </div>
+  );
+}
+
+export function StyleTile({ skill, selected, onSelect }: { skill: EditingSkill; selected: boolean; onSelect: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      title={`${skill.name} · ${skill.bestFor ?? skill.shown}`}
+      className="app-focus group min-w-0 rounded text-left"
+    >
+      <ShowcaseThumbnail showcase={skill.hero} className={cn('w-full', selected ? 'outline-2 outline-white' : 'group-hover:outline-1 group-hover:outline-control')} />
+      <span className="mt-2 block truncate text-sm font-medium text-fg">{skill.name}</span>
+      <span className="block truncate text-xs text-fg-muted">{skill.shown}</span>
+    </button>
   );
 }

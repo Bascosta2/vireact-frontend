@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Clapperboard, Sparkles } from 'lucide-react';
 import UserPage from '@/components/Layout/UserPage';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Dropzone } from '@/components/app/Dropzone';
@@ -18,7 +17,7 @@ import {
   type EditProjectSummary,
 } from '@/api/editor';
 import { FootageDisclaimer } from './Disclaimer';
-import { ACCEPT, TYPES, LockedCard, ProjectCard, UsagePill } from './shared';
+import { ACCEPT, TYPES, EditAllowance, LockedCard, ProjectList, UploadProgress } from './shared';
 import { isFreePlan, resetDate } from './usage';
 
 /**
@@ -87,15 +86,15 @@ export default function Editor() {
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="min-w-0 py-6">
         <PageHeader
           title="Editor"
           subtitle="Upload your raw footage and get a full edit: tighter cuts, captions, zooms, a stronger hook, music and sound effects, based on what works in real viral videos."
-          actions={usage ? <UsagePill usage={usage} /> : null}
+          actions={usage ? <EditAllowance usage={usage} /> : null}
         />
 
         {loadError && (
-          <p role="alert" className="mb-6 rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
+          <p role="alert" className="mb-4 text-sm text-danger">
             {loadError}
           </p>
         )}
@@ -105,27 +104,20 @@ export default function Editor() {
           {!usage ? (
             <Skeleton className="h-48" />
           ) : !usage.available ? (
-            <div className="rounded-xl border border-line bg-surface p-6 text-center">
-              <Clapperboard className="mx-auto h-8 w-8 text-accent" aria-hidden="true" />
-              <h2 className="mt-2 text-base font-semibold text-fg">The editor is almost ready</h2>
+            <div className="app-panel p-4">
+              <h2>The editor is almost ready</h2>
               <p className="mt-1 text-sm text-fg-muted">We&rsquo;re finishing the setup. Check back soon.</p>
             </div>
           ) : usage.locked || !usage.canStart ? (
             usage.locked ? (
               <LockedCard usage={usage} />
             ) : (
-              <div className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">
+              <div className="app-panel p-4 text-sm text-fg-muted">
                 You&rsquo;ve used all {usage.limit} edits for this period. More unlock on {resetDate(usage)}.
               </div>
             )
           ) : upload ? (
-            <div className="rounded-xl border border-line bg-surface p-6" aria-live="polite">
-              <p className="truncate text-sm font-medium text-fg">Uploading {upload.name}</p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-valuenow={upload.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
-                <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${upload.pct}%` }} />
-              </div>
-              <p className="tabular mt-2 text-xs text-fg-muted">{upload.pct}%. Keep this tab open until the upload finishes.</p>
-            </div>
+            <UploadProgress {...upload} />
           ) : (
             <>
               <Dropzone
@@ -136,7 +128,7 @@ export default function Editor() {
                 accept={ACCEPT}
               />
               {inProgressId && (
-                <Link to={`/editor/${inProgressId}`} className="app-focus inline-block rounded text-sm font-medium text-accent hover:underline">
+                <Link to={`/editor/${inProgressId}`} className="app-focus inline-flex h-8 items-center text-sm font-medium text-fg underline">
                   Open the edit in progress
                 </Link>
               )}
@@ -145,25 +137,8 @@ export default function Editor() {
         </div>
 
         <section aria-labelledby="edits-heading">
-          <h2 id="edits-heading" className="mb-4 flex items-center gap-2 text-lg font-semibold text-fg">
-            <Sparkles className="h-5 w-5 text-accent" aria-hidden="true" />
-            Your edits
-          </h2>
-          {!projects ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }, (_, i) => (
-                <Skeleton key={i} className="h-28" />
-              ))}
-            </div>
-          ) : projects.length === 0 ? (
-            <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-fg-muted">Your edits will show up here.</p>
-          ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((p) => (
-                <ProjectCard key={p.id} p={p} />
-              ))}
-            </ul>
-          )}
+          <h2 id="edits-heading" className="mb-3">Your edits</h2>
+          <ProjectList projects={projects} base="/editor" empty="Your edits will show up here." />
         </section>
       </div>
     </UserPage>
