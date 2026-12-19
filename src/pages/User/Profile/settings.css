@@ -1,0 +1,40 @@
+.settings .textfield-container {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--app-border-subtle);
+}
+.settings .textfield-label {
+  color: var(--app-text-primary);
+  line-height: 20px;
+}
+.settings .textfield-input {
+  font: 400 14px/20px var(--app-body);
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border-control);
+  border-radius: var(--app-radius);
+  padding: 4px 12px;
+  min-height: 40px;
+  box-shadow: none;
+}
+.settings .textfield-input:focus {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.settings :is(.textfield-help, .textfield-input:disabled) { color: var(--app-text-secondary); }
+.settings :is(.textfield-required, .textfield-error) { color: var(--app-danger); }
+.settings .textfield-input--error { border-color: var(--app-danger); }
+@media (min-width: 768px) {
+  .settings .textfield-container {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 1.4fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+  .settings .textfield-label { margin: 0; }
+  .settings .textfield-input { min-height: 32px; }
+  .settings .textfield-help { grid-column: 1; grid-row: 2; }
+  .settings .textfield-error { grid-column: 2; }
+  .settings form > button[type="submit"] { display: flex; margin-left: auto; }
+}

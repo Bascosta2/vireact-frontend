@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, Film, Loader2, LogOut, Sparkles, TrendingUp } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import './settings.css';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Button } from '@/components/app/Button';
 import { Tabs, type TabDef } from '@/components/app/Tabs';
@@ -309,10 +310,10 @@ function Profile() {
   if (isLoading) {
     return (
       <UserPage>
-        <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-10">
+        <div className="settings mx-auto w-full py-6">
           <PageHeader title="Settings" />
-          <div className="flex justify-center py-8" role="status">
-            <Loader2 className="h-6 w-6 text-fg-muted motion-safe:animate-spin" aria-hidden="true" />
+          <div className="app-panel space-y-4 p-4" role="status">
+            {[0, 1, 2].map((id) => <div key={id} className="h-10 rounded bg-surface-raised" aria-hidden="true" />)}
             <span className="sr-only">Loading settings</span>
           </div>
         </div>
@@ -323,7 +324,7 @@ function Profile() {
   if (!user) {
     return (
       <UserPage>
-        <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-10">
+        <div className="settings mx-auto w-full py-6">
           <PageHeader title="Settings" />
           <p role="alert" className="text-fg-muted">We couldn't load your profile. Refresh the page to try again.</p>
         </div>
@@ -361,15 +362,15 @@ function Profile() {
 
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-10">
+      <div className="settings mx-auto w-full py-6">
         <PageHeader title="Settings" />
 
-        <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} label="Settings sections">
+        <Tabs side tabs={tabs} value={activeTab} onChange={setActiveTab} label="Settings sections">
           {activeTab === 'profile' && (
             <section className={cardClass} aria-labelledby="settings-profile">
               <h2 id="settings-profile" className={sectionTitleClass}>Profile</h2>
               {user.pendingEmail && (
-                <div role="status" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-white/90">
+                <div role="status" className="mb-4 border-b border-line pb-4 text-sm text-fg">
                   <p>
                     {emailChangeJustSent
                       ? emailChangeSentMessage(user.pendingEmail, user.email)
@@ -387,7 +388,7 @@ function Profile() {
                 </div>
               )}
               {needsPasswordFirst && (
-                <p role="alert" className="mb-4 text-sm text-white/90">
+                <p role="alert" className="mb-4 text-sm text-fg">
                   Set a password first, then change your email.{' '}
                   <Link to={forgotPasswordPath(user.email)} className="underline">Set a password</Link>
                 </p>
@@ -541,65 +542,35 @@ function Profile() {
           {activeTab === 'promo' && <PromoCodePanel />}
 
           {activeTab === 'notifications' && (
-            <div className="space-y-4">
-              <section className={cardClass} aria-labelledby="settings-notifications-news">
-                <div className="mb-1 flex items-center justify-between gap-3">
-                  <h2 id="settings-notifications-news" className="text-lg font-semibold text-fg">Vireact news</h2>
-                  <span className="app-label">Email</span>
-                </div>
-                <p className="text-sm text-fg-muted">Hear about launches and events. On unless you turn it off.</p>
-                <div className="mt-2">
-                  <NotificationToggle
-                    icon={<Sparkles className="h-5 w-5" />}
+            <section className={cardClass} aria-labelledby="settings-notifications">
+              <h2 id="settings-notifications" className={sectionTitleClass}>Email notifications</h2>
+              <div className="border-t border-line">
+                <NotificationToggle
                     title="New features and events"
                     description="When we release new features or host creator events"
                     enabled={notifyProductUpdates}
                     onToggle={() => toggleNotification('product')}
                   />
-                </div>
-              </section>
-
-              <section className={cardClass} aria-labelledby="settings-notifications-results">
-                <div className="mb-1 flex items-center justify-between gap-3">
-                  <h2 id="settings-notifications-results" className="text-lg font-semibold text-fg">Real results</h2>
-                  <span className="app-label">Email</span>
-                </div>
-                <p className="text-sm text-fg-muted">Your real views make your next predictions more accurate. On unless you turn it off.</p>
-                <div className="mt-2">
-                  <NotificationToggle
-                    icon={<TrendingUp className="h-5 w-5" />}
+                <NotificationToggle
                     title="How did it do?"
                     description="A few days after an analysis, a reminder to add the views your video got"
                     enabled={notifyResultsReminder}
                     onToggle={() => toggleNotification('results')}
                   />
-                </div>
-              </section>
-
-              <section className={cardClass} aria-labelledby="settings-notifications-videos">
-                <div className="mb-1 flex items-center justify-between gap-3">
-                  <h2 id="settings-notifications-videos" className="text-lg font-semibold text-fg">Your videos</h2>
-                  <span className="app-label">Email</span>
-                </div>
-                <p className="text-sm text-fg-muted">Off by default. Turn these on if you want an email for every video.</p>
-                <div className="mt-2">
-                  <NotificationToggle
-                    icon={<Film className="h-5 w-5" />}
+                <NotificationToggle
                     title="Short ready"
                     description="When a short you uploaded is ready to view"
                     enabled={notifyShortsReady}
                     onToggle={() => toggleNotification('shorts')}
                   />
-                  <NotificationToggle
-                    icon={<Bell className="h-5 w-5" />}
+                <NotificationToggle
                     title="Analysis or export ready"
                     description="When a report or export for your short is finished"
                     enabled={notifyExportReady}
                     onToggle={() => toggleNotification('export')}
                   />
-                </div>
-              </section>
-            </div>
+              </div>
+            </section>
           )}
 
           {activeTab === 'password' && user.provider === 'local' && (
@@ -667,8 +638,8 @@ function Profile() {
   );
 }
 
-const cardClass = 'app-panel p-5 md:p-6';
-const sectionTitleClass = 'mb-5 text-lg font-semibold text-fg';
+const cardClass = 'app-panel p-4';
+const sectionTitleClass = 'app-section-title mb-4';
 
 function UsageBar({
   label,
