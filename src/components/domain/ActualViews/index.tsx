@@ -42,8 +42,8 @@ export function ActualViewsCard({ videoId, initialViews }: { videoId: string; in
 
   if (!editing && saved != null) {
     return (
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success/25 bg-success/10 px-4 py-3 text-sm">
-        <p className="flex items-center gap-2 text-fg">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+        <p className="flex flex-wrap items-center gap-2 text-fg">
           <Check className="h-4 w-4 text-success" aria-hidden />
           Real result logged: <span className="tabular font-semibold">{format(saved)} views</span>
         </p>
@@ -51,7 +51,7 @@ export function ActualViewsCard({ videoId, initialViews }: { videoId: string; in
           <Link to={fullLog} className="app-focus rounded text-sm font-medium text-fg-muted hover:text-fg hover:underline">
             Track over time
           </Link>
-          <button type="button" onClick={() => setEditing(true)} className="app-focus rounded text-sm font-medium text-accent hover:underline">
+          <button type="button" onClick={() => setEditing(true)} className="app-quiet min-h-8 px-3 font-medium">
             Update
           </button>
         </span>
@@ -60,13 +60,13 @@ export function ActualViewsCard({ videoId, initialViews }: { videoId: string; in
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="mt-3 rounded-xl border border-line bg-white/[0.02] p-4">
+    <form onSubmit={(e) => void submit(e)} className="mt-3 border-t border-line pt-3">
       <label htmlFor={inputId} className="text-sm font-semibold text-fg">
         Posted it? How many views did it get?
       </label>
       <p className="mt-0.5 text-xs text-fg-muted">
         Add the count about a week after posting. Real results make every prediction more accurate.{' '}
-        <Link to={fullLog} className="app-focus rounded font-medium text-accent hover:underline">
+        <Link to={fullLog} className="font-medium text-fg underline underline-offset-2">
           Log post date, likes and growth
         </Link>
       </p>
@@ -79,12 +79,12 @@ export function ActualViewsCard({ videoId, initialViews }: { videoId: string; in
           placeholder="e.g. 1840"
           value={value}
           onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, '').slice(0, 11))}
-          className="app-focus h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-base text-fg placeholder:text-fg-subtle md:text-sm"
+          className="app-input min-w-0 flex-1 text-base md:text-sm"
         />
         <button
           type="submit"
           disabled={busy}
-          className="app-focus app-primary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-50"
+          className="app-quiet inline-flex min-h-8 items-center gap-2 px-3 font-medium disabled:opacity-50"
         >
           {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />}
           Save views

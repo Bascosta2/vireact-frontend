@@ -26,21 +26,21 @@ export function LockedProFeatureSection({
 }: LockedProFeatureSectionProps) {
     return (
         <div
-            className="relative mb-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] p-4"
+            className="border-t border-line py-3"
             data-feature-locked={featureId}
             data-testid="advanced-analytics-locked"
         >
-            <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="truncate text-sm font-semibold uppercase tracking-wide text-white">{title}</span>
-                <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-zinc-200">
-                    <Lock className="h-3 w-3" strokeWidth={2.5} />
+            <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="font-medium">{title}</span>
+                <span className="app-badge bg-surface-raised text-fg-muted">
+                    <Lock aria-hidden />
                     Pro
                 </span>
             </div>
-            <p className="mb-4 text-sm leading-relaxed text-zinc-300">{description}</p>
+            <p className="mb-2 text-fg-muted">{description}</p>
             <Link
                 to="/subscription-plans"
-                className="inline-flex h-10 min-h-[40px] items-center justify-center rounded-lg border border-white/15 bg-white/5 px-4 text-sm font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/10"
+                className="app-quiet inline-flex min-h-8 items-center px-3 font-medium"
             >
                 {ctaLabel}
             </Link>

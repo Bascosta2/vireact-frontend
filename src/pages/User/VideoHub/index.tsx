@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Loader2, Lock, Plus, Sparkles } from 'lucide-react';
+import { Loader2, Lock, Plus } from 'lucide-react';
+import { ScoreLabel } from '@/components/app/ScoreLabel';
+import { ScriptTable } from '@/components/domain/ScriptSuggestions/ScriptTable';
 import UserPage from '@/components/Layout/UserPage';
 import { PageHeader } from '@/components/app/PageHeader';
 import { Button, ButtonLink } from '@/components/app/Button';
@@ -14,12 +16,12 @@ import { cleanVideoTitle } from '@/lib/video-file';
 
 const COPY: Record<VideoViewId, { title: string; subtitle: string; pitch: string }> = {
   report: {
-    title: 'Feedback Reports',
+    title: 'Reports',
     subtitle: 'A score, predicted views and timestamped fixes for every video you analyze.',
-    pitch: 'Analyze a video to get your first Feedback Report.',
+    pitch: 'Analyze a video to get your first report.',
   },
   coach: {
-    title: 'Personal Video Coach',
+    title: 'Coach',
     subtitle: 'A coach that has watched your video and answers questions about it.',
     pitch: 'Analyze a video and the coach is ready to talk it through with you.',
   },
@@ -30,15 +32,8 @@ const COPY: Record<VideoViewId, { title: string; subtitle: string; pitch: string
   },
 };
 
+// Illustrative examples for the empty workspace, never shown as a creator's results.
 const SAMPLE_IDEAS = ['Score first', 'Bold claim', 'Big question', 'Common mistake', 'Three steps', 'Mid story', 'Myth buster', 'Before after', 'Your turn', 'Held back'];
-
-function SampleBadge() {
-  return (
-    <span className="absolute right-3 top-3 rounded-full border border-line bg-canvas/80 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-fg-subtle">
-      Sample
-    </span>
-  );
-}
 
 function ReportSample() {
   const fixes = [
@@ -47,20 +42,15 @@ function ReportSample() {
     ['0:15', 'Caption', 'Your caption covers the product. Move it to the top third.'],
   ];
   return (
-    <div className="app-panel relative p-5">
-      <SampleBadge />
-      <div className="flex items-center gap-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-success/70 text-2xl font-semibold text-fg tabular">78</div>
-        <div>
-          <p className="app-label">Virality score</p>
-          <p className="mt-1 text-base font-semibold text-fg">Strong video, two fixes from great</p>
-          <p className="mt-1 text-sm text-fg-muted">Predicted 12K to 30K views</p>
-        </div>
+    <div>
+      <div className="app-panel flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
+        <div><p className="app-label">Virality score</p><ScoreLabel score={78} className="app-number" /></div>
+        <div><p className="app-label">Estimated range</p><p className="tabular">12K to 30K views</p></div>
       </div>
-      <ul className="mt-5 space-y-2">
+      <ul className="mt-3">
         {fixes.map(([time, area, text]) => (
-          <li key={time} className="flex gap-3 rounded-lg border border-line bg-white/[0.02] p-3 text-sm">
-            <span className="font-mono text-xs text-accent tabular">{time}</span>
+          <li key={time} className="app-row flex gap-3 py-3">
+            <span className="tabular text-fg-muted">{time}</span>
             <span className="min-w-0">
               <span className="font-medium text-fg">{area}: </span>
               <span className="text-fg-muted">{text}</span>
@@ -74,16 +64,18 @@ function ReportSample() {
 
 function CoachSample() {
   return (
-    <div className="app-panel relative space-y-3 p-5">
-      <SampleBadge />
-      <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md border border-accent/30 bg-accent-tint px-4 py-2.5 text-sm text-fg">
+    <div className="app-reading divide-y divide-line">
+      <div className="py-3">
+        <p className="app-label">You</p>
         Why did people drop off at 0:07?
       </div>
-      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-line bg-white/[0.03] px-4 py-2.5 text-sm leading-relaxed text-fg-muted">
+      <div className="py-3">
+        <p className="app-label">Coach</p>
         At 0:07 you pause for almost two seconds and repeat the setup. Cut from "so basically" straight to the reveal, and keep
         the on-screen text up while you do it.
       </div>
-      <div className="ml-auto max-w-[80%] rounded-2xl rounded-br-md border border-accent/30 bg-accent-tint px-4 py-2.5 text-sm text-fg">
+      <div className="py-3">
+        <p className="app-label">You</p>
         Give me a stronger first line.
       </div>
     </div>
@@ -92,29 +84,23 @@ function CoachSample() {
 
 function ScriptsSample({ open }: { open: number }) {
   return (
-    <div className="app-panel relative p-5">
-      <SampleBadge />
-      <div className="flex flex-wrap gap-2 pr-16">
+    <div className="grid items-start gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <ul className="grid grid-cols-2 lg:grid-cols-1">
         {SAMPLE_IDEAS.map((idea, i) => (
-          <span
+          <li
             key={idea}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium ${
-              i === 0 ? 'border-accent/50 bg-accent-tint text-fg' : 'border-line bg-white/[0.02] text-fg-muted'
-            }`}
+            className={`app-row flex items-center gap-2 px-2 ${i === 0 ? 'bg-surface-raised' : 'text-fg-muted'}`}
           >
             {i >= open && <Lock className="h-3 w-3" aria-label="Locked" />}
             {idea}
-          </span>
+          </li>
         ))}
+      </ul>
+      <div className="min-w-0">
+        <h2 className="mb-3">{SAMPLE_IDEAS[0]}</h2>
+        <ScriptTable beats={[{ tStart: 0, tEnd: 3, say: 'I scored my own video 41 out of 100. Here is what fixed it.', onScreenText: '41/100', visual: 'Show the score on screen, then cut to you.' }]} />
       </div>
-      <div className="mt-4 rounded-xl border border-line bg-white/[0.02] p-4 text-sm">
-        <p className="app-label">Hook</p>
-        <p className="mt-1 font-medium text-fg">"I scored my own video 41 out of 100. Here is what fixed it."</p>
-        <p className="mt-3 text-fg-muted">
-          <span className="font-mono text-xs text-accent">0:00-0:03</span> Show the score on screen, then cut to you.
-        </p>
-      </div>
-      <p className="mt-3 text-xs text-fg-subtle">
+      <p className="app-label lg:col-span-2">
         {open >= SCRIPT_IDEAS_PER_VIDEO
           ? `All ${SCRIPT_IDEAS_PER_VIDEO} full scripts open on your plan.`
           : `${open} of ${SCRIPT_IDEAS_PER_VIDEO} full scripts open on your plan. Every idea name is shown.`}
@@ -150,19 +136,19 @@ export default function VideoHub({ view }: { view: VideoViewId }) {
   const copy = COPY[view];
   return (
     <UserPage>
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 md:px-8 md:py-10">
+      <div className="min-w-0 w-full px-3 py-5 md:px-6 [overflow-wrap:anywhere]">
         <PageHeader title={copy.title} subtitle={copy.subtitle} />
 
         {error ? (
-          <div role="alert" className="mb-6 rounded-xl border border-danger/40 bg-surface p-5">
+          <div role="alert" className="mb-6 border-b border-line pb-4">
             <p className="text-sm font-medium text-fg">We couldn't load your videos.</p>
             <Button variant="secondary" size="sm" className="mt-3" onClick={load}>
               Try again
             </Button>
           </div>
         ) : running ? (
-          <div className="mb-6 flex items-center gap-3 rounded-xl border border-warning/30 bg-warning/[0.06] p-4" role="status">
-            <Loader2 className="h-5 w-5 shrink-0 text-warning motion-safe:animate-spin" aria-hidden="true" />
+          <div className="mb-6 flex items-center gap-3 border-b border-line pb-4" role="status">
+            <Loader2 className="text-fg-muted motion-safe:animate-spin" aria-hidden="true" />
             <p className="min-w-0 flex-1 text-sm text-fg">
               <span className="font-medium">{cleanVideoTitle(running.filename ?? "Your video")}</span> is being analyzed. It opens here when it's ready.
             </p>
@@ -171,8 +157,7 @@ export default function VideoHub({ view }: { view: VideoViewId }) {
             </ButtonLink>
           </div>
         ) : (
-          <div className="mb-6 flex flex-col gap-4 rounded-xl border border-accent/30 bg-accent-tint p-5 sm:flex-row sm:items-center">
-            <Sparkles className="h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+          <div className="mb-6 flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-center">
             <p className="min-w-0 flex-1 text-sm text-fg">{copy.pitch}</p>
             <ButtonLink to="/new" size="sm">
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -181,7 +166,7 @@ export default function VideoHub({ view }: { view: VideoViewId }) {
           </div>
         )}
 
-        <p className="app-label mb-3">What you get</p>
+        <p className="app-badge mb-3 bg-surface-raised">Sample</p>
         {view === 'report' && <ReportSample />}
         {view === 'coach' && <CoachSample />}
         {view === 'scripts' && <ScriptsSample open={scriptAccessForPlan(plan)} />}
