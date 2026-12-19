@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import type { PresetId } from '@/lib/analysis-presets';
 
 export type PendingVideoMetadata = {
   duration: number;
@@ -11,6 +12,8 @@ export type PendingUploadState = {
   file: File | null;
   displayName: string;
   videoMetadata: PendingVideoMetadata | null;
+  /** Initial selection when a creator picks a file on Home. */
+  preset?: PresetId;
 };
 
 type PendingUploadContextValue = {

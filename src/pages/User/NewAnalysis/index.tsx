@@ -86,8 +86,11 @@ function NewAnalysis() {
   const [fileError, setFileError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [title, setTitle] = useState(() => (pending?.file ? cleanVideoTitle(pending.file.name) : ''));
-  const [preset, setPreset] = useState<PresetId>(loadStoredPreset);
-  const [customIds, setCustomIds] = useState<string[]>(loadStoredFeatures);
+  const [preset, setPreset] = useState<PresetId>(() => pending?.preset ?? loadStoredPreset());
+  const [customIds, setCustomIds] = useState<string[]>(() => {
+    const saved = loadStoredFeatures();
+    return pending?.preset === 'custom' && !saved.length ? presetFeatureIds('full', canUsePro) : saved;
+  });
   const [featureError, setFeatureError] = useState<string | null>(null);
   const [quotaError, setQuotaError] = useState(false);
   const dropzoneRef = useRef<DropzoneHandle>(null);
@@ -244,6 +247,7 @@ function NewAnalysis() {
             value={preset}
             onChange={(p) => {
               if (p === 'custom' && allowedCustom.length === 0) setCustomIds(selectedIds);
+              if (pending?.preset) setPending({ ...pending, preset: p });
               setPreset(p);
               setFeatureError(null);
             }}

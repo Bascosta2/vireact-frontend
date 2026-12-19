@@ -9,7 +9,7 @@ export interface HomeLayout {
 
 export const HOME_WIDGETS: { id: HomeWidgetId; name: string }[] = [
   { id: 'next', name: 'Next step' },
-  { id: 'metrics', name: 'Your numbers' },
+  { id: 'metrics', name: 'Your stats' },
   { id: 'recent', name: 'Recent results' },
   { id: 'plan', name: 'Posting plan' },
   { id: 'guide', name: 'Your workflow' },
@@ -47,8 +47,7 @@ export function writeHomeLayout(layout: HomeLayout) {
 }
 
 /** Moves a card one place up or down among the visible ones. */
-export function moveWidget(layout: HomeLayout, id: HomeWidgetId, dir: -1 | 1): HomeLayout {
-  const visible = layout.order.filter((w) => !layout.hidden.includes(w));
+export function moveWidget(layout: HomeLayout, id: HomeWidgetId, dir: -1 | 1, visible = layout.order.filter((w) => !layout.hidden.includes(w))): HomeLayout {
   const i = visible.indexOf(id);
   const j = i + dir;
   if (i < 0 || j < 0 || j >= visible.length) return layout;
