@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { GOAL_OPTIONS, NICHE_OPTIONS, PLATFORM_LABELS, WEEKDAYS } from './labels';
 
 const PLATFORMS = ['tiktok', 'instagram', 'youtube', 'facebook'];
-const INPUT = 'app-focus h-10 w-full rounded-lg border border-line bg-canvas px-3 text-base text-fg placeholder:text-fg-subtle md:text-sm';
+const INPUT = 'app-focus app-input w-full text-base md:text-sm';
 
 const browserTimeZone = () => {
   try {
@@ -24,8 +24,8 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        'app-focus h-9 rounded-full border px-3 text-sm transition-colors duration-100',
-        pressed ? 'border-accent bg-accent-tint text-fg' : 'border-line text-fg-muted hover:bg-white/[0.04] hover:text-fg'
+        'app-focus h-8 rounded border px-3 text-sm',
+        pressed ? 'border-fg bg-surface-raised text-fg' : 'border-control text-fg-muted hover:bg-surface-raised hover:text-fg'
       )}
     >
       {children}
@@ -82,24 +82,24 @@ export default function CreatorProfileForm({
   };
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="rounded-xl border border-line bg-surface p-4 sm:p-6">
-      <h2 className="text-base font-semibold text-fg">About your content</h2>
+    <form onSubmit={(e) => void submit(e)} className="max-w-3xl">
+      <h2>About your content</h2>
       <p className="mt-1 text-sm text-fg-muted">
         {initial.source === 'quiz' ? 'We filled this in from your quiz answers. Check it and save.' : 'Your plan is built around this. It takes 30 seconds.'}
       </p>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <div>
-          <p className="mb-1 text-xs text-fg-muted">Niche</p>
+      <div className="app-panel mt-3 grid gap-4 p-4 sm:grid-cols-2">
+        <div className="min-w-0">
+          <p className="app-label mb-1">Niche</p>
           <Select id="profile-niche" label="Niche" value={niche} options={[{ value: '', label: 'Pick your niche' }, ...NICHE_OPTIONS]} onChange={setNiche} />
         </div>
-        <div>
-          <p className="mb-1 text-xs text-fg-muted">Main goal</p>
+        <div className="min-w-0">
+          <p className="app-label mb-1">Main goal</p>
           <Select id="profile-goal" label="Main goal" value={goal} options={[{ value: '', label: 'Pick a goal' }, ...GOAL_OPTIONS]} onChange={(v) => setGoal(v as Goal)} />
         </div>
 
-        <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-xs text-fg-muted">Where you post</legend>
+        <fieldset className="min-w-0 sm:col-span-2">
+          <legend className="app-label mb-2">Where you post</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((p) => (
               <Chip key={p} pressed={platforms.includes(p)} onClick={() => setPlatforms((l) => toggle(l, p))}>
@@ -109,17 +109,17 @@ export default function CreatorProfileForm({
           </div>
         </fieldset>
 
-        <label className="block text-xs text-fg-muted">
+        <label className="app-label block">
           Followers on your main account <span className="text-fg-subtle">(optional)</span>
           <input inputMode="numeric" autoComplete="off" placeholder="e.g. 2400" value={followers} onChange={(e) => setFollowers(e.target.value.replace(/[^0-9]/g, '').slice(0, 11))} className={`${INPUT} mt-1`} />
         </label>
-        <label className="block text-xs text-fg-muted">
+        <label className="app-label block">
           Posts you can make per week
           <input type="number" min={1} max={21} required value={postsPerWeek} onChange={(e) => setPostsPerWeek(e.target.value)} className={`${INPUT} tabular mt-1`} />
         </label>
 
-        <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-xs text-fg-muted">
+        <fieldset className="min-w-0 sm:col-span-2">
+          <legend className="app-label mb-2">
             Days you can post <span className="text-fg-subtle">(leave empty for any day)</span>
           </legend>
           <div className="flex flex-wrap gap-2">

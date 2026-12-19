@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, ChevronDown, FlaskConical, Loader2, Lock, Pencil, Sparkles, Target, ThumbsDown, ThumbsUp, Wand2 } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Loader2, Lock, Pencil, ThumbsDown, ThumbsUp } from 'lucide-react';
 import {
   generateStrategy,
   getAnalyticsVideos,
@@ -18,8 +18,9 @@ import {
 import { Button, ButtonLink } from '@/components/app/Button';
 import { Select } from '@/components/app/Select';
 import { Skeleton } from '@/components/app/Skeleton';
+import { ScoreLabel } from '@/components/app/ScoreLabel';
 import { formatNumber } from '@/components/charts/chart-theme';
-import { displayVideoTitle } from '@/lib/video-file';
+import { displayVideoTitle, formatAppDate } from '@/lib/video-file';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import CreatorProfileForm from './CreatorProfileForm';
@@ -43,7 +44,7 @@ const CONFIDENCE_COPY: Record<Strategy['confidence'], { label: string; body: str
 
 const dayLabel = (date: string) => {
   const d = new Date(`${date}T12:00:00`);
-  return `${WEEKDAYS[d.getDay()]} ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  return `${WEEKDAYS[d.getDay()]}, ${formatAppDate(d)}`;
 };
 
 const optionLabel = (options: { value: string; label: string }[], value: string | null) => options.find((o) => o.value === value)?.label ?? value ?? '–';
@@ -54,9 +55,9 @@ function EvidenceChips({ ids, videos }: { ids: string[]; videos: Strategy['video
   return (
     <span className="mt-1.5 flex flex-wrap gap-1.5">
       {known.map((id) => (
-        <Link key={id} to={`/videos/${id}`} className="app-focus inline-flex max-w-[14rem] items-center gap-1 rounded-full border border-line bg-white/[0.03] px-2 py-0.5 text-xs text-fg-muted hover:text-fg">
-          <span className="truncate">{displayVideoTitle(videos[id].title)}</span>
-          {videos[id].score != null && <span className="tabular text-fg-subtle">· {videos[id].score}</span>}
+        <Link key={id} to={`/videos/${id}`} className="app-focus inline-flex max-w-full items-center gap-2 text-xs text-fg-muted hover:text-fg">
+          <span className="max-w-56 truncate underline underline-offset-2">{displayVideoTitle(videos[id].title)}</span>
+          {videos[id].score != null && <ScoreLabel score={videos[id].score} />}
         </Link>
       ))}
     </span>
@@ -81,40 +82,23 @@ function EvidenceList({ items, videos, icon }: { items: EvidenceItem[]; videos: 
   );
 }
 
-/** Blurred sample shown to Free users, so they can see what a plan contains. */
 function LockedPreview() {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-line bg-surface">
-      <div aria-hidden="true" className="pointer-events-none select-none space-y-4 p-6 blur-[6px]">
-        <p className="text-lg font-semibold text-fg">Your openings lose people before the first cut.</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {['Form fixes', 'No-gym routines', 'Myth busting'].map((p) => (
-            <div key={p} className="rounded-lg border border-line p-3 text-sm text-fg">{p}</div>
-          ))}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {['Mon · "Stop doing squats like this"', 'Wed · "3 moves, no gym, 10 minutes"', 'Fri · "The stretch nobody does"', 'Sun · "I tried this for 30 days"'].map((s) => (
-            <div key={s} className="rounded-lg border border-line p-3 text-sm text-fg-muted">{s}</div>
-          ))}
-        </div>
+    <div className="app-panel flex flex-wrap items-center justify-between gap-4 p-4">
+      <div className="max-w-[65ch]">
+        <h2 className="flex items-center gap-2"><Lock aria-hidden="true" />Your content plan is on Premium and Pro</h2>
+        <p className="mt-1 text-sm text-fg-muted">
+          Get a 2-week posting schedule built from your own videos and real views: what to post, the exact hook, when to post it, and why.
+        </p>
       </div>
-      <div className="absolute inset-0 flex items-center justify-center bg-canvas/40 p-4">
-        <div className="max-w-md rounded-xl border border-line bg-surface-raised p-5 text-center shadow-xl">
-          <Lock className="mx-auto h-6 w-6 text-accent" aria-hidden="true" />
-          <h2 className="mt-2 text-base font-semibold text-fg">Your content plan is on Premium and Pro</h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Get a 2-week posting schedule built from your own videos and real views: what to post, the exact hook, when to post it, and why.
-          </p>
-          <ButtonLink to="/subscription-plans" className="mt-4" onClick={() => track('strategy_upgrade_clicked', { from: 'analytics_strategy' })}>
-            See plans
-          </ButtonLink>
-        </div>
-      </div>
+      <ButtonLink to="/subscription-plans" onClick={() => track('strategy_upgrade_clicked', { from: 'analytics_strategy' })}>
+        See plans
+      </ButtonLink>
     </div>
   );
 }
 
-function SlotCard({
+function SlotRow({
   slot,
   strategy,
   videos,
@@ -145,11 +129,11 @@ function SlotCard({
   };
 
   return (
-    <li className={cn('rounded-xl border bg-surface p-4', slot.status === 'posted' ? 'border-success/30' : 'border-line', slot.status === 'skipped' && 'opacity-60')}>
+    <li className={cn('app-row min-w-0 p-4', slot.status === 'skipped' && 'text-fg-muted')}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
         <span className="tabular font-medium text-fg">{slot.timeLocal}</span>
         <span>· {PLATFORM_LABELS[slot.platform] ?? slot.platform}</span>
-        <span className="rounded-full border border-line bg-white/[0.03] px-2 py-0.5">{slot.pillar}</span>
+        <span className="app-badge h-auto min-h-5 bg-surface-raised">{slot.pillar}</span>
         {slot.status === 'posted' && (
           <span className="inline-flex items-center gap-1 text-success">
             <Check className="h-3.5 w-3.5" aria-hidden="true" /> Posted
@@ -163,7 +147,7 @@ function SlotCard({
       </p>
 
       <details className="group mt-2">
-        <summary className="app-focus inline-flex cursor-pointer list-none items-center gap-1 rounded text-sm font-medium text-accent">
+        <summary className="app-focus inline-flex cursor-pointer list-none items-center gap-1 rounded text-sm font-medium text-fg-muted hover:text-fg">
           How to make it
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
@@ -219,7 +203,7 @@ function SlotCard({
       </div>
 
       {picking && (
-        <div className="mt-3 rounded-lg border border-line bg-white/[0.02] p-3">
+        <div className="mt-3 max-w-lg border-t border-line pt-3 [&_[role=listbox]]:max-h-64 [&_[role=listbox]]:max-w-full [&_[role=listbox]]:overflow-y-auto [&_[role=option]]:h-auto [&_[role=option]]:min-h-8 [&_[role=option]]:py-1">
           <p className="mb-2 text-xs text-fg-muted">Which analyzed video did you post? Linking it tracks this slot's real views.</p>
           {videos == null ? (
             <Skeleton className="h-10" />
@@ -233,7 +217,7 @@ function SlotCard({
             />
           )}
           <div className="mt-2 flex gap-2">
-            <Button size="sm" disabled={busy} onClick={() => void update({ status: 'posted', linkedVideoId: pick || null })}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void update({ status: 'posted', linkedVideoId: pick || null })}>
               {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
               Save
             </Button>
@@ -254,7 +238,7 @@ function ProfileSummary({ profile, onEdit }: { profile: CreatorProfile; onEdit: 
         {optionLabel(NICHE_OPTIONS, profile.niche)} · {profile.platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(', ')} · {profile.postsPerWeek}/week ·{' '}
         {optionLabel(GOAL_OPTIONS, profile.goal)}
       </span>
-      <button type="button" onClick={onEdit} className="app-focus inline-flex items-center gap-1 rounded font-medium text-accent hover:underline">
+      <button type="button" onClick={onEdit} className="app-focus inline-flex items-center gap-1 rounded font-medium text-fg hover:underline">
         <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
       </button>
     </p>
@@ -319,7 +303,7 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
   }
   if (!state) {
     return (
-      <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
+      <p role="alert" className="app-panel p-4 text-sm text-danger">
         {error}
       </p>
     );
@@ -366,27 +350,24 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
   };
 
   const { usage } = state;
-  const resets = new Date(usage.resetsOn).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const resets = formatAppDate(usage.resetsOn);
   const posted = strategy?.schedule?.slots.filter((s) => s.status === 'posted').length ?? 0;
   const total = strategy?.schedule?.slots.length ?? 0;
   const milestone = strategy?.nextMilestone;
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
+    <div className="space-y-6 [overflow-wrap:anywhere]">
+      <section>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-fg">
-              <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-              Your content plan
-            </h2>
+            <h2>Your content plan</h2>
             <div className="mt-1">
               <ProfileSummary profile={state.profile} onEdit={() => setEditingProfile(true)} />
             </div>
           </div>
-          <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-col items-start gap-1 sm:items-end">
             <Button onClick={() => void generate()} disabled={generating || usage.remaining <= 0 || state.generating}>
-              {generating ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4" aria-hidden="true" />}
+              {generating && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
               {strategy ? 'Write a new plan' : 'Write my plan'}
             </Button>
             <p className="tabular text-xs text-fg-muted">
@@ -396,14 +377,14 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
         </div>
         {generating && (
           <p role="status" className="mt-4 flex items-center gap-2 text-sm text-fg-muted">
-            <Loader2 className="h-4 w-4 shrink-0 text-accent motion-safe:animate-spin" aria-hidden="true" />
+            <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
             {PROGRESS_STEPS[step]} This takes about a minute.
           </p>
         )}
         {state.generating && !generating && <p className="mt-4 text-sm text-fg-muted">A plan is already being written. Refresh in a minute.</p>}
         {usage.remaining <= 0 && !generating && (
           <p className="mt-4 text-sm text-fg-muted">
-            You've used this period's plans. {usage.plan !== 'pro' && usage.plan !== 'enterprise' && <Link to="/subscription-plans" className="app-focus rounded font-medium text-accent hover:underline">Pro includes 10 a month.</Link>}
+            You've used this period's plans. {usage.plan !== 'pro' && usage.plan !== 'enterprise' && <Link to="/subscription-plans" className="app-focus rounded font-medium text-fg underline underline-offset-2">Pro includes 10 a month.</Link>}
           </p>
         )}
         {genError && (
@@ -420,7 +401,7 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
               onChange={(v) => setHistoryId(v === state.history[0]?.id ? '' : v)}
               options={state.history.map((h, i) => ({
                 value: h.id,
-                label: `${i === 0 ? 'Latest' : 'Earlier'} plan · ${new Date(h.generatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
+                label: `${i === 0 ? 'Latest' : 'Earlier'} plan · ${formatAppDate(h.generatedAt)}`,
               }))}
             />
           </div>
@@ -428,7 +409,7 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
       </section>
 
       {!strategy ? (
-        <div className="rounded-xl border border-dashed border-line p-8 text-center">
+        <div className="app-panel p-8 text-center">
           <CalendarDays className="mx-auto h-10 w-10 text-fg-subtle" aria-hidden="true" />
           <h3 className="mt-3 text-base font-semibold text-fg">No plan yet</h3>
           <p className="mx-auto mt-1 max-w-md text-sm text-fg-muted">
@@ -437,27 +418,25 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
         </div>
       ) : (
         <>
-          <div className="grid gap-3 md:grid-cols-3">
-            <div className="rounded-xl border border-line bg-surface p-4 md:col-span-2">
+          <div className={cn('app-panel grid', milestone && 'md:grid-cols-[2fr_1fr]')}>
+            <div className="p-4">
               <p className="app-label">{CONFIDENCE_COPY[strategy.confidence].label}</p>
               <p className="mt-1 text-sm text-fg-muted">{CONFIDENCE_COPY[strategy.confidence].body}</p>
               {strategy.inputSummary && (
                 <p className="tabular mt-2 text-xs text-fg-subtle">
-                  Built from {strategy.inputSummary.videos} videos, {strategy.inputSummary.withResults} with real views · {new Date(strategy.generatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                  Built from {strategy.inputSummary.videos} videos, {strategy.inputSummary.withResults} with real views · {formatAppDate(strategy.generatedAt)}
                 </p>
               )}
             </div>
             {milestone && (
-              <div className="rounded-xl border border-line bg-surface p-4">
-                <p className="app-label flex items-center gap-1.5">
-                  <Target className="h-3.5 w-3.5" aria-hidden="true" /> Next milestone
-                </p>
+              <div className="border-line p-4 max-md:border-t md:border-l">
+                <p className="app-label">Next milestone</p>
                 <p className="tabular mt-1 text-xl font-semibold text-fg">
                   {formatNumber(milestone.current)} → {formatNumber(milestone.target)}
                   <span className="ml-1 text-sm font-normal text-fg-muted">{milestone.metric === 'median_views' ? 'median views' : 'posts logged'}</span>
                 </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuemin={0} aria-valuemax={milestone.target} aria-valuenow={milestone.current} aria-label="Milestone progress">
-                  <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (milestone.current / Math.max(1, milestone.target)) * 100)}%` }} />
+                <div className="mt-2 h-1 overflow-hidden bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={milestone.target} aria-valuenow={milestone.current} aria-label="Milestone progress">
+                  <div className="h-full bg-accent" style={{ width: `${Math.min(100, (milestone.current / Math.max(1, milestone.target)) * 100)}%` }} />
                 </div>
                 <p className="mt-2 text-xs text-fg-muted">{milestone.basis}</p>
               </div>
@@ -465,17 +444,17 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
           </div>
 
           {strategy.diagnosis && (
-            <section className="rounded-xl border border-line bg-surface p-4 sm:p-5" aria-labelledby="diagnosis-title">
+            <section aria-labelledby="diagnosis-title">
               <p className="app-label">Diagnosis</p>
-              <h3 id="diagnosis-title" className="mt-1 text-lg font-semibold text-fg">
+              <h3 id="diagnosis-title" className="mt-1">
                 {strategy.diagnosis.headline}
               </h3>
-              <div className="mt-4 grid gap-6 md:grid-cols-2">
-                <div>
+              <div className="app-panel mt-3 grid md:grid-cols-2">
+                <div className="min-w-0 p-4">
                   <p className="text-sm font-semibold text-fg">Keep doing</p>
                   <EvidenceList items={strategy.diagnosis.strengths} videos={strategy.videos} icon="up" />
                 </div>
-                <div>
+                <div className="min-w-0 border-line p-4 max-md:border-t md:border-l">
                   <p className="text-sm font-semibold text-fg">Fix next</p>
                   <EvidenceList items={strategy.diagnosis.weaknesses} videos={strategy.videos} icon="down" />
                 </div>
@@ -483,18 +462,18 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
             </section>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <section className="rounded-xl border border-line bg-surface p-4 sm:p-5" aria-labelledby="pillars-title">
-              <h3 id="pillars-title" className="app-label">Content pillars</h3>
-              <ul className="mt-3 space-y-4">
+          <div className={cn('grid gap-6', strategy.formula && 'lg:grid-cols-2')}>
+            <section className="min-w-0" aria-labelledby="pillars-title">
+              <h3 id="pillars-title">Content pillars</h3>
+              <ul className="app-panel mt-3">
                 {strategy.pillars.map((p) => (
-                  <li key={p.name}>
+                  <li key={p.name} className="app-row p-4">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="font-semibold text-fg">{p.name}</p>
-                      <p className="tabular text-sm text-fg-muted">{p.targetShare}% of posts</p>
+                      <p className="tabular shrink-0 text-sm text-fg-muted">{p.targetShare}% of posts</p>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
-                      <div className="h-full rounded-full" style={{ width: `${p.targetShare}%`, background: 'var(--app-chart-1)' }} />
+                    <div className="mt-1.5 h-1 overflow-hidden bg-line" aria-hidden="true">
+                      <div className="h-full bg-accent" style={{ width: `${p.targetShare}%` }} />
                     </div>
                     <p className="mt-1.5 text-sm text-fg-muted">{p.why}</p>
                     <EvidenceChips ids={p.evidenceVideoIds} videos={strategy.videos} />
@@ -504,9 +483,9 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
             </section>
 
             {strategy.formula && (
-              <section className="rounded-xl border border-line bg-surface p-4 sm:p-5" aria-labelledby="formula-title">
-                <h3 id="formula-title" className="app-label">Your winning formula</h3>
-                <dl className="mt-3 space-y-3 text-sm">
+              <section aria-labelledby="formula-title">
+                <h3 id="formula-title">Your winning formula</h3>
+                <dl className="app-panel mt-3 divide-y divide-line text-sm [&>div]:px-4 [&>div]:py-3">
                   <div>
                     <dt className="font-semibold text-fg">Hooks that fit you</dt>
                     <dd>
@@ -553,21 +532,18 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
           {strategy.schedule && (
             <section aria-labelledby="schedule-title">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 id="schedule-title" className="flex items-center gap-2 text-base font-semibold text-fg">
-                  <CalendarDays className="h-4 w-4 text-accent" aria-hidden="true" />
-                  Your next two weeks
-                </h3>
+                <h3 id="schedule-title">Your next two weeks</h3>
                 <p className="tabular text-sm text-fg-muted">
                   {posted} of {total} posted · times in {strategy.schedule.timezone}
                 </p>
               </div>
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="app-panel divide-y divide-line">
                 {days.map(([date, slots]) => (
-                  <div key={date}>
-                    <p className="mb-2 text-sm font-semibold text-fg">{dayLabel(date)}</p>
-                    <ul className="space-y-3">
+                  <div key={date} className="grid md:grid-cols-[11rem_1fr]">
+                    <p className="app-label px-4 pt-4">{dayLabel(date)}</p>
+                    <ul className="min-w-0 md:border-l md:border-line">
                       {slots.map((slot) => (
-                        <SlotCard key={slot.id} slot={slot} strategy={strategy} videos={videos} onUpdate={updateSlot} onLog={onLog} loadVideos={loadVideos} />
+                        <SlotRow key={slot.id} slot={slot} strategy={strategy} videos={videos} onUpdate={updateSlot} onLog={onLog} loadVideos={loadVideos} />
                       ))}
                     </ul>
                   </div>
@@ -577,13 +553,11 @@ export default function StrategyTab({ onLog, dataVersion }: { onLog: OpenLog; da
           )}
 
           {strategy.experiments.length > 0 && (
-            <section className="rounded-xl border border-line bg-surface p-4 sm:p-5" aria-labelledby="experiments-title">
-              <h3 id="experiments-title" className="flex items-center gap-2 app-label">
-                <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> Experiments to run
-              </h3>
-              <ul className="mt-3 grid gap-4 md:grid-cols-2">
+            <section aria-labelledby="experiments-title">
+              <h3 id="experiments-title">Experiments to run</h3>
+              <ul className="app-panel mt-3">
                 {strategy.experiments.map((e, i) => (
-                  <li key={i} className="rounded-lg border border-line bg-white/[0.02] p-3 text-sm">
+                  <li key={i} className="app-row p-4 text-sm">
                     <p className="font-semibold text-fg">{e.hypothesis}</p>
                     <p className="mt-1 text-fg-muted">{e.howToTest}</p>
                     <p className="mt-1 text-xs text-fg-subtle">Decided by: {e.successMetric}</p>
