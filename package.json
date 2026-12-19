@@ -12,6 +12,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/chivo-mono": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
     "@reduxjs/toolkit": "^2.8.2",
     "@remotion/google-fonts": "4.0.539",
     "@remotion/player": "4.0.539",

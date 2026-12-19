@@ -1,44 +1,46 @@
-/*
- * Logged-in app design tokens (App UI v2). Contrast ratios are against --app-surface (#12151C).
- * Text colors below --app-text-tertiary are not allowed anywhere. Never put white text on the brand gradient.
- */
+/* Semantic app tokens also serve menus rendered in portals. Marketing retains its own type scale. */
 :root {
-  --app-canvas: #0b0d12;
-  --app-surface: #12151c;
-  --app-surface-raised: #181c25;
-  --app-border-subtle: rgba(255, 255, 255, 0.08);
-  --app-border-control: rgba(255, 255, 255, 0.36);
-  --app-text-primary: #f5f6f8;
-  --app-text-secondary: #a3a9b6;
-  --app-text-tertiary: #8b92a3;
+  --app-canvas: #191817;
+  --app-surface: #21201f;
+  --app-surface-raised: #2c2b29;
+  --app-border-subtle: rgb(255 255 255 / 7%);
+  --app-border-control: rgb(255 255 255 / 14%);
+  --app-text-primary: #f5f4f2;
+  --app-text-secondary: #b3b0ab;
+  --app-text-tertiary: #94918c;
   --app-accent: #e86735;
-  --app-accent-tint: rgba(232, 103, 53, 0.1);
-  --app-brand-gradient: linear-gradient(90deg, #9a1848 0%, #c24f28 50%, #b06d00 100%);
-  --app-on-brand: #0b0d12;
-  --app-success: #3dd68c;
-  --app-warning: #f5b83d;
-  --app-danger: #ff6369;
-
-  /* Charts (Analytics). Categorical slots validated against --app-surface for CVD and contrast
-     (dataviz validate_palette.js, dark mode). Outcome colors always ship with a shape and a label. */
-  --app-chart-1: #3987e5;
-  --app-chart-2: #d95926;
-  --app-chart-good: #0ca30c;
-  --app-chart-serious: #ec835a;
-  --app-chart-grid: rgba(255, 255, 255, 0.06);
-  --app-chart-band: rgba(57, 135, 229, 0.22);
-
-  --app-dur-1: 100ms;
-  --app-dur-2: 200ms;
-  --app-dur-3: 300ms;
-  --app-ease-out: cubic-bezier(0.2, 0, 0, 1);
-  --app-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --app-accent-hover: #f07a4b;
+  --app-accent-tint: var(--app-surface-raised);
+  --app-on-brand: #161514;
+  --app-success: #6cc57c;
+  --app-warning: #e3b341;
+  --app-danger: #f2656a;
+  --app-clay: #8a5a45;
+  --app-chart-1: var(--app-accent);
+  --app-chart-2: var(--app-text-secondary);
+  --app-chart-good: var(--app-success);
+  --app-chart-serious: var(--app-warning);
+  --app-chart-grid: var(--app-border-subtle);
+  --app-chart-band: var(--app-border-control);
+  --app-dur-1: 120ms;
+  --app-dur-2: 150ms;
+  --app-dur-3: 150ms;
+  --app-ease-out: ease-out;
+  --app-ease-in-out: ease-in-out;
+  --app-radius-sm: 2px;
+  --app-radius: 4px;
+  --app-radius-lg: 8px;
+  --app-heading: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --app-body: 'Public Sans Variable', system-ui, sans-serif;
+  --app-mono: 'Chivo Mono Variable', monospace;
+  --app-width: 1160px;
 }
 
 @theme {
   --color-canvas: var(--app-canvas);
   --color-surface: var(--app-surface);
   --color-surface-raised: var(--app-surface-raised);
+  --color-surface-2: var(--app-surface-raised);
   --color-line: var(--app-border-subtle);
   --color-control: var(--app-border-control);
   --color-fg: var(--app-text-primary);
@@ -54,153 +56,94 @@
   --ease-app-in-out: var(--app-ease-in-out);
 }
 
-/* Marketing pages style bare h1-h6 globally (Bebas, gradient fill). Logged-in pages opt out. */
 @layer base {
-  .app-root h1,
-  .app-root h2,
-  .app-root h3,
-  .app-root h4,
-  .app-root h5,
-  .app-root h6 {
-    font-family: 'Poppins', system-ui, sans-serif;
-    font-size: inherit;
-    font-weight: 600;
-    line-height: 1.3;
+  .app-root {
+    color-scheme: dark;
+    font: 400 14px/20px var(--app-body);
+    color: var(--app-text-primary);
+    background: var(--app-canvas);
+    --font-heading: var(--app-heading);
+    --font-sans: var(--app-body);
+    --font-mono: var(--app-mono);
+    --radius-sm: var(--app-radius-sm);
+    --radius-md: var(--app-radius);
+    --radius-lg: var(--app-radius);
+    --radius-xl: var(--app-radius);
+    --radius-2xl: var(--app-radius-lg);
+    --radius-3xl: var(--app-radius-lg);
+  }
+
+  .app-root :is(h1,h2,h3,h4,h5,h6) {
+    font: 600 16px/20px var(--app-heading);
+    letter-spacing: -0.01em;
     text-transform: none;
+    color: var(--app-text-primary);
     background: none;
     -webkit-text-fill-color: currentColor;
-    color: var(--app-text-primary);
   }
+  .app-root :is(table, time) { font-variant-numeric: tabular-nums; }
+  .app-root :is(kbd, code) { font-family: var(--app-mono); }
+  .app-root :is(a,button,input,select,textarea,[role="tab"]) {
+    transition: color 120ms, background-color 120ms, border-color 120ms;
+  }
+  .app-root :is(input,textarea)::placeholder { color: var(--app-text-tertiary); }
+  .app-root .lucide { width: 16px; height: 16px; stroke-width: 1.5; flex-shrink: 0; }
 }
 
-@layer utilities {
-  .bg-brand-gradient {
-    background-image: var(--app-brand-gradient);
-  }
-
-  .app-glass {
-    background-color: rgba(18, 21, 28, 0.86);
+@layer components {
+  .app-panel, .app-glass {
+    background-color: var(--app-surface);
     border: 1px solid var(--app-border-subtle);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 16px 40px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(16px);
+    border-radius: var(--app-radius);
   }
-
-  /*
-   * One button style per role: primary is the brand orange (dark text, 5.6:1), kept for the single most
-   * important action on a screen. App-wide controls that are always on screen (the sidebar's New analysis)
-   * use .app-quiet so they never compete with it.
-   */
+  .app-chrome { background-color: var(--app-canvas); }
+  .app-edge-top { border-top: 1px solid var(--app-border-subtle); }
+  .app-edge-bottom { border-bottom: 1px solid var(--app-border-subtle); }
   .app-primary {
-    background-color: var(--app-accent);
+    background: var(--app-accent);
     color: var(--app-on-brand);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 0 24px rgba(232, 103, 53, 0.25);
-  }
-
-  .app-primary:hover {
-    background-color: #f07a4b;
-  }
-
-  .app-quiet {
-    background-color: var(--app-surface-raised);
-    color: var(--app-text-primary);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  }
-
-  .app-quiet:hover {
-    background-color: #1d2230;
-    border-color: rgba(232, 103, 53, 0.4);
-  }
-
-  .text-brand-gradient {
-    background-image: var(--app-brand-gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .app-title {
-    font-family: 'Bebas Neue', 'Poppins', sans-serif;
-    font-size: 2rem;
-    line-height: 1.1;
-    letter-spacing: 0.01em;
-    font-weight: 400;
-    text-transform: uppercase;
-    color: var(--app-text-primary);
-  }
-
-  @media (min-width: 768px) {
-    .app-title {
-      font-size: 2.5rem;
-    }
-  }
-
-  .app-focus {
-    outline: none;
-  }
-
-  .app-focus:focus-visible {
-    outline: 2px solid var(--app-accent);
-    outline-offset: 2px;
-  }
-
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Glass chrome for the mobile top bar, tab bar and sticky action bars. */
-  .app-chrome {
-    background-color: rgba(11, 13, 18, 0.82);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-  }
-
-  /*
-   * Thin brand-tinted light line along an edge (top or bottom). The element must already be positioned
-   * (relative, sticky or fixed); this class deliberately does not set position so it never overrides `fixed`.
-   */
-  .app-edge-bottom::after,
-  .app-edge-top::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1px;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent 0%, rgba(232, 103, 53, 0.45) 30%, rgba(154, 24, 72, 0.45) 70%, transparent 100%);
-  }
-
-  .app-edge-bottom::after {
-    bottom: 0;
-  }
-
-  .app-edge-top::before {
-    top: 0;
-  }
-
-  /* Panel with a faint gradient rim, used for report and chat cards. */
-  .app-panel {
-    position: relative;
-    border-radius: 16px;
-    /* Opaque inner layer on padding-box hides the rim gradient everywhere except the 1px border. */
-    background:
-      linear-gradient(180deg, #161a23, var(--app-surface)) padding-box,
-      linear-gradient(160deg, rgba(232, 103, 53, 0.32), rgba(255, 255, 255, 0.07) 40%, rgba(154, 24, 72, 0.26)) border-box;
     border: 1px solid transparent;
   }
-
-  .app-label {
-    font-size: 11px;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--app-text-tertiary);
+  .app-primary:enabled:hover, a.app-primary:hover { background: var(--app-accent-hover); }
+  .app-quiet, .app-input {
+    background: var(--app-surface);
+    color: var(--app-text-primary);
+    border: 1px solid var(--app-border-control);
+    border-radius: var(--app-radius);
   }
+  .app-input { min-height: 32px; padding: 4px 12px; font: 400 14px/20px var(--app-body); }
+  .app-quiet:hover, .app-row:hover { background-color: var(--app-surface-raised); }
+  .app-row { min-height: 44px; transition: background-color 120ms; }
+  .app-row + .app-row { border-top: 1px solid var(--app-border-subtle); }
+  .app-table { width: 100%; font-variant-numeric: tabular-nums; }
+  .app-table :is(td, th) { height: 40px; padding: 8px 12px; }
+  .app-table th, .app-label { color: var(--app-text-secondary); font: 500 12px/16px var(--app-body); }
+  .app-table tr + tr, .app-table tbody { border-top: 1px solid var(--app-border-subtle); }
+  .app-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; height: 20px; font: 500 12px/16px var(--app-body); border-radius: var(--app-radius-sm); }
+  .app-reading { font: 400 16px/24px var(--app-body); }
+  .app-wordmark { font: 400 24px/1 'Bebas Neue', sans-serif; }
+  .app-title, .app-root h1 { font: 500 24px/28px var(--app-heading); letter-spacing: -0.02em; }
+  .app-root .app-greeting { font: 500 40px/44px var(--app-heading); letter-spacing: -0.02em; }
+  .app-number { font: 500 30px/32px var(--app-heading); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .app-section-title { font: 600 16px/20px var(--app-heading); letter-spacing: -0.01em; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
 
-  .app-glow-dot {
-    box-shadow: 0 0 0 3px rgba(61, 214, 140, 0.15), 0 0 10px rgba(61, 214, 140, 0.6);
+.app-root :focus-visible, .app-focus:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+.app-root .bg-surface-raised .text-fg-subtle { color: var(--app-text-secondary); }
+@media (max-width: 767px) {
+  .app-input { min-height: 40px; }
+}
+@media (pointer: coarse) {
+  .app-root :is(button, a, [role="tab"], [role="menuitem"]):not([role="switch"]) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .app-root :is(button, a):not(.hidden):not([class*="flex"]):not([class*="grid"]):not([class*="block"]) {
+    align-content: center;
   }
 }
 
@@ -220,49 +163,6 @@
   .mobile-menu-item {
     animation: mobile-menu-in 360ms cubic-bezier(0.2, 0, 0, 1) both;
   }
-}
-
-/* Report score dial: full glow on phones, a quieter one on desktop. */
-.score-dial-arc {
-  filter: drop-shadow(0 0 6px var(--dial-color));
-}
-
-@media (min-width: 768px) {
-  .score-dial-arc {
-    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--dial-color) 55%, transparent));
-  }
-}
-
-/* Chat: typing dots pulse in sequence. */
-@keyframes chat-typing {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
-
-.chat-typing-dot {
-  animation: chat-typing 1.2s ease-in-out infinite;
-}
-
-.app-root {
-  font-family: 'Poppins', system-ui, sans-serif;
-  color: var(--app-text-primary);
-  background-color: var(--app-canvas);
-  background-image:
-    radial-gradient(ellipse 70% 40% at 0% 0%, rgba(232, 103, 53, 0.05), transparent 55%),
-    radial-gradient(ellipse 50% 30% at 100% 0%, rgba(154, 24, 72, 0.04), transparent 50%);
-}
-
-.app-root :focus-visible {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
