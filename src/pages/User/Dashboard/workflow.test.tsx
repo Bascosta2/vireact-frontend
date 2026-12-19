@@ -99,8 +99,15 @@ describe('WorkflowMap', () => {
       expect(html).not.toContain('/editor');
       expect(html).not.toContain('AI edit');
     }
-    // Waiting views light Analyze and Fix, with Grow as the last of three.
-    expect(render({ ...returning, editor: hidden, overview: overview(1) })).toContain('03 / 03');
+    // The unnumbered checklist still shows two completed steps and Grow as the last of three.
+    const checklist = render({ ...returning, editor: hidden, overview: overview(1) }).split('<li>').slice(1);
+    expect(checklist).toHaveLength(3);
+    expect(checklist[0]).toContain(' completed');
+    expect(checklist[1]).toContain(' completed');
+    expect(checklist[2]).toContain('Grow');
+    expect(checklist[2]).toContain('aria-current="step"');
+    expect(checklist[2]).toContain(' incomplete');
+    expect(checklist[2]).not.toContain('03 / 03');
   });
 
   it('marks the next step and shows its single call to action', () => {
